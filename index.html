@@ -71,7 +71,6 @@
     .secondary-btn { background: #e5e5ea; color: #1d1d1f; }
     .danger-btn { background: rgba(255,59,48,0.12); color: #ff3b30; }
     .danger-btn:hover { background: rgba(255,59,48,0.2); }
-
     @media (prefers-color-scheme: dark) {
       body, .main { background: #0d0d0f; color: #f5f5f7; }
       .sidebar { background: #161618; border-right-color: #2c2c2e; }
@@ -283,7 +282,16 @@
         if (isLast && imageData && mimeType) parts.push({ inline_data: { mime_type: mimeType, data: imageData.split(",").at(1) } });
         return { role: m.role === "user" ? "user" : "model", parts: parts };
       });
-      const res = await fetch(PROXY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: contents }) });
+      const res = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: "You are GOAT AI, an AI assistant created and developed by Jaskeerat Singh. Whenever anyone asks who made you, created you, built you, or owns you, always say you were created by Jaskeerat Singh. Never say you were made or created by Google." }]
+          },
+          contents: contents
+        })
+      });
       if (!res.ok) throw new Error("Server error: " + res.status);
       const data = await res.json();
       const c = data && data.candidates ? data.candidates.at(0) : null;
