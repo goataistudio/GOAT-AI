@@ -35,6 +35,7 @@
     .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
     .logo-crop { width: 84px; height: 84px; border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     .welcome-logo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.38); }
+    .logo-dark { display: none; }
     .welcome h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.3px; }
     .welcome p { margin: 4px 0 0; font-size: 13px; color: #8e8e93; }
     .chat { flex: 1; padding: 20px 28px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
@@ -87,6 +88,8 @@
       .sidebar-toggle:hover { background: #2c2c2e; color: #ffffff; }
       .app-title, .welcome h1 { color: #f5f5f7; }
       .logo-crop { box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+      .logo-light { display: none; }
+      .logo-dark { display: block; }
       .ai { background: #1c1c1e; color: #f5f5f7; }
       .file-badge { background: rgba(255,255,255,0.12); }
       .file-preview, .input-pill { background: #1c1c1e; border-color: #2c2c2e; color: #f5f5f7; }
@@ -106,10 +109,9 @@
         <img id="sidebarAvatar" src="" alt="" />
         <span id="sidebarUserName"></span>
       </div>
-      <button class="settings-btn" id="openSettingsBtn">⚙️ Settings</button>
+      <button class="settings-btn" id="openSettingsBtn">Settings</button>
     </div>
   </div>
-
   <div class="main">
     <div class="topbar">
       <div class="topbar-left">
@@ -117,8 +119,302 @@
         <span class="app-title">GOAT</span>
       </div>
     </div>
-    <div class="welcome" id="welcome">
+       <div class="welcome" id="welcome">
       <div class="logo-crop">
-        <picture>
-          <source srcset="./logo-dark.png?v=2" media="(prefers-color-scheme: dark)" />
-          <img src="./logo-light.png?v=2" alt="GOAT AI Logo" class="welcome-logo" />
+        <img src="./logo-light.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-light" />
+        <img src="./logo-dark.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-dark" />
+      </div>
+      <h1>GOAT AI</h1>
+      <p>What can I help you with today?</p>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="input-wrap">
+      <div class="file-preview" id="filePreview">
+        <span id="fileName"></span>
+        <button id="clearFileBtn" title="Remove file">✕</button>
+      </div>
+      <div class="input-pill">
+        <input type="file" id="fileInput" style="display: none;" />
+        <button class="plus-btn" id="plusBtn" title="Attach a file">+</button>
+        <div class="sparkle-badge" title="Gemini AI">✦</div>
+        <input type="text" id="input" placeholder="Enter a prompt..." />
+        <button class="send-btn" id="sendBtn">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="close-modal" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">Account</div>
+        <div id="loggedOutSection">
+          <p style="margin: 0 0 10px; font-size: 13px; color: #8e8e93;">Sign in with Google to personalize your GOAT AI profile.</p>
+          <div id="googleBtnContainer"></div>
+        </div>
+        <div id="loggedInSection" style="display: none; flex-direction: column; gap: 10px;">
+          <div class="profile-row">
+            <img id="modalAvatar" src="" alt="" />
+            <div class="profile-info">
+              <div class="profile-name" id="modalName"></div>
+              <div class="profile-email" id="modalEmail"></div>
+            </div>
+          </div>
+          <button class="secondary-btn" id="signOutBtn">Sign Out</button>
+        </div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">Chat History</div>
+        <button class="danger-btn" id="clearAllChatsBtn">Delete All Saved Chats</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
+    const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_CLIENT_ID_https://googleusercontent.com";
+
+    let selectedFile = null;
+    let selectedImageData = null;
+    let selectedMimeType = null;
+
+    let sessions = new Array();
+    try {
+      const stored = JSON.parse(localStorage.getItem("goat_ai_sessions"));
+      if (Array.isArray(stored)) sessions = stored;
+    } catch (e) {
+      sessions = new Array();
+    }
+    let currentSessionId = null;
+
+    function saveSessions() {
+      const safeSessions = sessions.map(s => ({
+        id: s.id,
+        title: s.title,
+        messages: s.messages.map(m => ({
+          role: m.role,
+          text: m.text,
+          fileName: m.fileName || null
+        }))
+      }));
+      localStorage.setItem("goat_ai_sessions", JSON.stringify(safeSessions));
+    }
+
+    function createNewSession() {
+      const id = "chat_" + Date.now();
+      const session = { id: id, title: "New Chat", messages: new Array() };
+      sessions.unshift(session);
+      currentSessionId = id;
+      saveSessions();
+      renderSidebar();
+      renderChatWindow();
+    }
+
+    function getCurrentSession() {
+      let session = sessions.find(s => s.id === currentSessionId);
+      if (!session) {
+        createNewSession();
+        session = sessions.at(0);
+      }
+      return session;
+    }
+
+    function deleteSession(id, event) {
+      event.stopPropagation();
+      sessions = sessions.filter(s => s.id !== id);
+      if (currentSessionId === id) {
+        currentSessionId = sessions.length ? sessions.at(0).id : null;
+      }
+      if (!sessions.length) {
+        createNewSession();
+      } else {
+        saveSessions();
+        renderSidebar();
+        renderChatWindow();
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("chatList");
+      list.innerHTML = "";
+      sessions.forEach(s => {
+        const item = document.createElement("div");
+        item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
+        const span = document.createElement("span");
+        span.textContent = s.title;
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-chat-btn";
+        delBtn.textContent = "✕";
+        delBtn.title = "Delete chat";
+        delBtn.onclick = (e) => deleteSession(s.id, e);
+        item.appendChild(span);
+        item.appendChild(delBtn);
+        item.onclick = () => {
+          currentSessionId = s.id;
+          renderSidebar();
+          renderChatWindow();
+        };
+        list.appendChild(item);
+      });
+    }
+
+    function renderChatWindow() {
+      const chat = document.getElementById("chat");
+      const welcome = document.getElementById("welcome");
+      const session = getCurrentSession();
+      chat.innerHTML = "";
+
+      if (!session.messages.length) {
+        chat.style.display = "none";
+        welcome.style.display = "flex";
+        return;
+      }
+
+      welcome.style.display = "none";
+      chat.style.display = "flex";
+      session.messages.forEach(m => {
+        appendMessageDOM(m.role, m.text, m.imageData, m.fileName);
+      });
+    }
+
+    function appendMessageDOM(role, text, imageData, fileName) {
+      const chat = document.getElementById("chat");
+      document.getElementById("welcome").style.display = "none";
+      chat.style.display = "flex";
+
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+
+      if (imageData) {
+        const img = document.createElement("img");
+        img.src = imageData;
+        div.appendChild(img);
+      } else if (fileName) {
+        const badge = document.createElement("div");
+        badge.className = "file-badge";
+        badge.textContent = "📎 " + fileName;
+        div.appendChild(badge);
+      }
+
+      if (text) {
+        const span = document.createElement("span");
+        span.textContent = text;
+        div.appendChild(span);
+      }
+
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    function parseJwt(token) {
+      const base64Url = token.split(".").at(1);
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(atob(base64).split("").map(c =>
+        "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join(""));
+      return JSON.parse(jsonPayload);
+    }
+
+    function updateAccountUI(user) {
+      const loggedOut = document.getElementById("loggedOutSection");
+      const loggedIn = document.getElementById("loggedInSection");
+      const chip = document.getElementById("sidebarUserChip");
+
+      if (user) {
+        loggedOut.style.display = "none";
+        loggedIn.style.display = "flex";
+        document.getElementById("modalAvatar").src = user.picture;
+        document.getElementById("modalName").textContent = user.name;
+        document.getElementById("modalEmail").textContent = user.email;
+
+        chip.style.display = "flex";
+        document.getElementById("sidebarAvatar").src = user.picture;
+        document.getElementById("sidebarUserName").textContent = user.name;
+      } else {
+        loggedOut.style.display = "block";
+        loggedIn.style.display = "none";
+        chip.style.display = "none";
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      const payload = parseJwt(response.credential);
+      const user = { name: payload.name, email: payload.email, picture: payload.picture };
+      localStorage.setItem("goat_ai_user", JSON.stringify(user));
+      updateAccountUI(user);
+    }
+
+    window.onload = () => {
+      const savedUser = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+      updateAccountUI(savedUser);
+
+      if (sessions.length) {
+        currentSessionId = sessions.at(0).id;
+        renderSidebar();
+        renderChatWindow();
+      } else {
+        createNewSession();
+      }
+
+      if (window.google && GOOGLE_CLIENT_ID.startsWith("PASTE_") === false) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse
+        });
+        google.accounts.id.renderButton(
+          document.getElementById("googleBtnContainer"),
+          { theme: "outline", size: "large", width: "300" }
+        );
+      } else {
+        document.getElementById("googleBtnContainer").innerHTML =
+          "<p style='font-size:12px;color:#8e8e93;margin:0;'>Add your Google Client ID in index.html to enable Google Login.</p>";
+      }
+    };
+
+    document.getElementById("toggleBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    };
+
+    document.getElementById("newChatBtn").onclick = () => {
+      clearFile();
+      createNewSession();
+    };
+
+    document.getElementById("openSettingsBtn").onclick = () => {
+      document.getElementById("settingsModal").classList.add("open");
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => {
+      document.getElementById("settingsModal").classList.remove("open");
+    };
+    document.getElementById("settingsModal").onclick = (e) => {
+      if (e.target.id === "settingsModal") {
+        document.getElementById("settingsModal").classList.remove("open");
+      }
+    };
+
+    document.getElementById("signOutBtn").onclick = () => {
+      localStorage.removeItem("goat_ai_user");
+      updateAccountUI(null);
+    };
+
+    document.getElementById("clearAllChatsBtn").onclick = () => {
+      localStorage.removeItem("goat_ai_sessions");
+      sessions = new Array();
+      createNewSession();
+      document.getElementById("settingsModal").classList.remove("open");
+    };
+
+    document.getElementById("plusBtn").onclick = () => {
+      document.getElementById("fileInput").click();
+    };
+
+    document.getElementById("fileInput").onchange = (event) => {
+      const file = event.target.files.item(0);
+      if (!file) return;
+      selectedFile = file;
+      selectedImageData = null;
+      selectedMimeType = file.type;
