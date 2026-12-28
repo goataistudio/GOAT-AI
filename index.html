@@ -1,3 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOAT AI</title>
+  <link rel="icon" type="image/png" href="./logo-light.png?v=2" />
+  <link rel="apple-touch-icon" href="./logo-light.png?v=2" />
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #ffffff; color: #1d1d1f; display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 220px; background: #f6f6f8; border-right: 1px solid #e5e5ea; display: flex; flex-direction: column; padding: 14px 12px; gap: 10px; transition: width 0.2s ease, padding 0.2s ease; }
+    .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; border-right: none; }
+    .new-chat-btn { background: #ebebef; color: #1d1d1f; border: none; padding: 8px 14px; border-radius: 18px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+    .new-chat-btn:hover { background: #e0e0e6; }
+    .chat-list { flex: 1; display: flex; flex-direction: column; gap: 4px; margin-top: 8px; overflow-y: auto; }
+    .chat-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #3a3a3c; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item:hover, .chat-item.active { background: #e8e8ed; color: #000; font-weight: 500; }
+    .main { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; }
+    .topbar { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f2; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .sidebar-toggle { background: none; border: none; color: #6e6e73; font-size: 16px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+    .sidebar-toggle:hover { background: #f2f2f7; color: #000; }
+    .app-title { font-size: 14px; font-weight: 600; color: #1d1d1f; }
+    .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+    .logo-crop { width: 84px; height: 84px; border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .welcome-logo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.38); }
+    .welcome h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.3px; }
+    .welcome p { margin: 4px 0 0; font-size: 13px; color: #8e8e93; }
+    .chat { flex: 1; padding: 20px 28px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
+    .msg { max-width: 72%; padding: 10px 15px; border-radius: 16px; line-height: 1.45; font-size: 14px; word-wrap: break-word; white-space: pre-wrap; }
+    .user { background: #007aff; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .ai { background: #f2f2f7; color: #1d1d1f; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg img { max-width: 240px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .file-badge { display: inline-block; background: rgba(0,0,0,0.08); padding: 5px 9px; border-radius: 8px; font-size: 12px; margin-bottom: 6px; }
+    .input-wrap { padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .file-preview { display: none; align-items: center; gap: 8px; background: #f2f2f7; border: 1px solid #e5e5ea; padding: 5px 12px; border-radius: 12px; width: fit-content; font-size: 12px; color: #1d1d1f; }
+    .file-preview button { background: none; border: none; color: #8e8e93; font-size: 14px; cursor: pointer; padding: 0 2px; }
+    .input-pill { display: flex; align-items: center; background: #f5f5f7; border: 1px solid #e5e5ea; border-radius: 26px; padding: 6px 8px 6px 10px; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .plus-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: #8e8e93; color: #ffffff; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .plus-btn:hover { background: #636366; }
+    .sparkle-badge { width: 28px; height: 28px; border-radius: 50%; background: #007aff; color: #ffffff; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    input[type="text"] { flex: 1; background: transparent; border: none; color: #1d1d1f; font-size: 14px; outline: none; }
+    input[type="text"]::placeholder { color: #8e8e93; }
+    .send-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #007aff; color: #ffffff; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .send-btn:hover { background: #0062cc; }
+
+    @media (prefers-color-scheme: dark) {
+      body, .main { background: #0d0d0f; color: #f5f5f7; }
+      .sidebar { background: #161618; border-right-color: #2c2c2e; }
+      .new-chat-btn { background: #2c2c2e; color: #f5f5f7; }
+      .new-chat-btn:hover { background: #3a3a3c; }
+      .chat-item { color: #aeaeb2; }
+      .chat-item:hover, .chat-item.active { background: #2c2c2e; color: #ffffff; }
+      .topbar { border-bottom-color: #2c2c2e; }
+      .sidebar-toggle { color: #98989d; }
+      .sidebar-toggle:hover { background: #2c2c2e; color: #ffffff; }
+      .app-title, .welcome h1 { color: #f5f5f7; }
+      .logo-crop { box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+      .ai { background: #1c1c1e; color: #f5f5f7; }
+      .file-badge { background: rgba(255,255,255,0.12); }
+      .file-preview, .input-pill { background: #1c1c1e; border-color: #2c2c2e; color: #f5f5f7; }
+      input[type="text"] { color: #f5f5f7; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <button class="new-chat-btn" id="newChatBtn">+ New Chat</button>
+    <div class="chat-list" id="chatList">
+      <div class="chat-item active">Current Chat</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="toggleBtn" title="Toggle Sidebar">◫</button>
+        <span class="app-title">GOAT</span>
+      </div>
+    </div>
+    <div class="welcome" id="welcome">
+      <div class="logo-crop">
+        <picture>
+          <source srcset="./logo-dark.png?v=2" media="(prefers-color-scheme: dark)" />
+          <img src="./logo-light.png?v=2" alt="GOAT AI Logo" class="welcome-logo" />
+        </picture>
+      </div>
+      <h1>GOAT AI</h1>
+      <p>What can I help you with today?</p>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="input-wrap">
+      <div class="file-preview" id="filePreview">
+        <span id="fileName"></span>
+        <button id="clearFileBtn" title="Remove file">✕</button>
+      </div>
+      <div class="input-pill">
+        <input type="file" id="fileInput" style="display: none;" />
+        <button class="plus-btn" id="plusBtn" title="Attach a file">+</button>
+        <div class="sparkle-badge" title="Gemini AI">✦</div>
+        <input type="text" id="input" placeholder="Enter a prompt..." />
+        <button class="send-btn" id="sendBtn">↑</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
+    let chatCount = 1;
+    let selectedFile = null;
+    let selectedImageData = null;
+    let selectedMimeType = null;
+    let conversationHistory = [];
+
+    document.getElementById("toggleBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    };
+
+    document.getElementById("plusBtn").onclick = () => {
+      document.getElementById("fileInput").click();
+    };
+
+    document.getElementById("fileInput").onchange = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      selectedImageData = null;
+      selectedMimeType = file.type;
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = (e) => { selectedImageData = e.target.result; };
+        reader.readAsDataURL(file);
+      }
+      document.getElementById("fileName").textContent = "📎 " + file.name;
+      document.getElementById("filePreview").style.display = "flex";
+    };
+
+    function clearFile() {
+      selectedFile = null;
+      selectedImageData = null;
+      selectedMimeType = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("filePreview").style.display = "none";
+    }
+    document.getElementById("clearFileBtn").onclick = clearFile;
+
+    document.getElementById("newChatBtn").onclick = () => {
+      document.getElementById("chat").innerHTML = "";
+      document.getElementById("chat").style.display = "none";
+      document.getElementById("welcome").style.display = "flex";
+      conversationHistory = [];
+      clearFile();
+      chatCount++;
+      const list = document.getElementById("chatList");
+      document.querySelectorAll(".chat-item").forEach(el => el.classList.remove("active"));
+      const item = document.createElement("div");
+      item.className = "chat-item active";
+      item.textContent = "Chat " + chatCount;
+      list.prepend(item);
+    };
+
+    async function askGemini(text, imageData, mimeType) {
+      const parts = [];
+      if (text) parts.push({ text });
+      if (imageData && mimeType) {
+        const base64 = imageData.split(",")[1];
+        parts.push({ inline_data: { mime_type: mimeType, data: base64 } });
+      }
+      conversationHistory.push({ role: "user", parts });
+
+      const response = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: conversationHistory })
+      });
+
+      if (!response.ok) {
+                    throw new Error("Server error: " + response.status);
+      }
+
       const data = await response.json();
       const candidate = data && data.candidates ? data.candidates.at(0) : null;
       const part = candidate && candidate.content && candidate.content.parts ? candidate.content.parts.at(0) : null;
