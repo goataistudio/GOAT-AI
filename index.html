@@ -123,3 +123,187 @@
         <img src="./logo-light.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-light" />
         <img src="./logo-dark.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-dark" />
       </div>
+      <h1>GOAT AI</h1>
+      <p>What can I help you with today?</p>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="input-wrap">
+      <div class="file-preview" id="filePreview">
+        <span id="fileName"></span>
+        <button id="clearFileBtn" title="Remove file">✕</button>
+      </div>
+      <div class="input-pill">
+        <input type="file" id="fileInput" style="display: none;" />
+        <button class="plus-btn" id="plusBtn" title="Attach a file">+</button>
+        <div class="sparkle-badge" title="Gemini AI">✦</div>
+        <input type="text" id="input" placeholder="Enter a prompt..." />
+        <button class="send-btn" id="sendBtn">↑</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="close-modal" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">Account</div>
+        <div id="loggedOutSection">
+          <p style="margin: 0 0 10px; font-size: 13px; color: #8e8e93;">Sign in with Google to personalize your GOAT AI profile.</p>
+          <div id="googleBtnContainer"></div>
+        </div>
+        <div id="loggedInSection" style="display: none; flex-direction: column; gap: 10px;">
+          <div class="profile-row">
+            <img id="modalAvatar" src="" alt="" />
+            <div class="profile-info">
+              <div class="profile-name" id="modalName"></div>
+              <div class="profile-email" id="modalEmail"></div>
+            </div>
+          </div>
+          <button class="secondary-btn" id="signOutBtn">Sign Out</button>
+        </div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">Chat History</div>
+        <button class="danger-btn" id="clearAllChatsBtn">Delete All Saved Chats</button>
+      </div>
+    </div>
+  </div>
+<script>
+      const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
+    const GOOGLE_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
+
+    const gsiScript = document.createElement("script");
+    gsiScript.src = "https://accounts." + "google.com" + "/gsi/client";
+    gsiScript.async = true;
+    gsiScript.defer = true;
+    document.head.appendChild(gsiScript);
+
+    let selectedFile = null, selectedImageData = null, selectedMimeType = null, currentSessionId = null;
+    let sessions = new Array();
+    try { const s = JSON.parse(localStorage.getItem("goat_ai_sessions")); if (Array.isArray(s)) sessions = s; } catch (e) {}
+
+    function saveSessions() {
+      const safe = sessions.map(s => ({ id: s.id, title: s.title, messages: s.messages.map(m => ({ role: m.role, text: m.text, fileName: m.fileName || null })) }));
+      localStorage.setItem("goat_ai_sessions", JSON.stringify(safe));
+    }
+    function createNewSession() {
+      const id = "chat_" + Date.now();
+      sessions.unshift({ id: id, title: "New Chat", messages: new Array() });
+      currentSessionId = id; saveSessions(); renderSidebar(); renderChatWindow();
+    }
+    function getCurrentSession() {
+      let s = sessions.find(x => x.id === currentSessionId);
+      if (!s) { createNewSession(); s = sessions.at(0); }
+      return s;
+    }
+    function deleteSession(id, e) {
+      e.stopPropagation();
+      sessions = sessions.filter(x => x.id !== id);
+      if (currentSessionId === id) currentSessionId = sessions.length ? sessions.at(0).id : null;
+      if (!sessions.length) createNewSession(); else { saveSessions(); renderSidebar(); renderChatWindow(); }
+    }
+    function renderSidebar() {
+      const list = document.getElementById("chatList"); list.innerHTML = "";
+      sessions.forEach(s => {
+        const item = document.createElement("div");
+        item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
+        const span = document.createElement("span"); span.textContent = s.title;
+        const del = document.createElement("button"); del.className = "del-chat-btn"; del.textContent = "✕";
+        del.onclick = (e) => deleteSession(s.id, e);
+        item.appendChild(span); item.appendChild(del);
+        item.onclick = () => { currentSessionId = s.id; renderSidebar(); renderChatWindow(); };
+        list.appendChild(item);
+      });
+    }
+    function renderChatWindow() {
+      const chat = document.getElementById("chat"), welcome = document.getElementById("welcome"), s = getCurrentSession();
+      chat.innerHTML = "";
+      if (!s.messages.length) { chat.style.display = "none"; welcome.style.display = "flex"; return; }
+      welcome.style.display = "none"; chat.style.display = "flex";
+      s.messages.forEach(m => appendMessageDOM(m.role, m.text, m.imageData, m.fileName));
+    }
+    function appendMessageDOM(role, text, imageData, fileName) {
+      const chat = document.getElementById("chat");
+      document.getElementById("welcome").style.display = "none"; chat.style.display = "flex";
+      const div = document.createElement("div"); div.className = "msg " + role;
+      if (imageData) { const img = document.createElement("img"); img.src = imageData; div.appendChild(img); }
+      else if (fileName) { const b = document.createElement("div"); b.className = "file-badge"; b.textContent = "📎 " + fileName; div.appendChild(b); }
+      if (text) { const sp = document.createElement("span"); sp.textContent = text; div.appendChild(sp); }
+      chat.appendChild(div); chat.scrollTop = chat.scrollHeight; return div;
+    }
+    function parseJwt(token) {
+      const b64 = token.split(".").at(1).replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+    }
+    function updateAccountUI(user) {
+      const outBox = document.getElementById("loggedOutSection"), inBox = document.getElementById("loggedInSection"), chip = document.getElementById("sidebarUserChip");
+      if (user) {
+        outBox.style.display = "none"; inBox.style.display = "flex";
+        document.getElementById("modalAvatar").src = user.picture; document.getElementById("modalName").textContent = user.name; document.getElementById("modalEmail").textContent = user.email;
+        chip.style.display = "flex"; document.getElementById("sidebarAvatar").src = user.picture; document.getElementById("sidebarUserName").textContent = user.name;
+      } else { outBox.style.display = "block"; inBox.style.display = "none"; chip.style.display = "none"; }
+    }
+    function handleGoogleCredentialResponse(res) {
+      const p = parseJwt(res.credential), user = { name: p.name, email: p.email, picture: p.picture };
+      localStorage.setItem("goat_ai_user", JSON.stringify(user)); updateAccountUI(user);
+    }
+    function initGoogleBtn() {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
+        google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
+      } else { setTimeout(initGoogleBtn, 300); }
+    }
+    window.onload = () => {
+      updateAccountUI(JSON.parse(localStorage.getItem("goat_ai_user") || "null"));
+      if (sessions.length) { currentSessionId = sessions.at(0).id; renderSidebar(); renderChatWindow(); } else { createNewSession(); }
+      initGoogleBtn();
+    };
+    document.getElementById("toggleBtn").onclick = () => document.getElementById("sidebar").classList.toggle("collapsed");
+    document.getElementById("newChatBtn").onclick = () => { clearFile(); createNewSession(); };
+    document.getElementById("openSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
+    document.getElementById("closeSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+    document.getElementById("settingsModal").onclick = (e) => { if (e.target.id === "settingsModal") document.getElementById("settingsModal").classList.remove("open"); };
+    document.getElementById("signOutBtn").onclick = () => { localStorage.removeItem("goat_ai_user"); updateAccountUI(null); };
+    document.getElementById("clearAllChatsBtn").onclick = () => { localStorage.removeItem("goat_ai_sessions"); sessions = new Array(); createNewSession(); document.getElementById("settingsModal").classList.remove("open"); };
+    document.getElementById("plusBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      const file = e.target.files.item(0); if (!file) return;
+      selectedFile = file; selectedImageData = null; selectedMimeType = file.type;
+      if (file.type.startsWith("image/")) { const r = new FileReader(); r.onload = (ev) => { selectedImageData = ev.target.result; }; r.readAsDataURL(file); }
+      document.getElementById("fileName").textContent = "📎 " + file.name; document.getElementById("filePreview").style.display = "flex";
+    };
+    function clearFile() { selectedFile = null; selectedImageData = null; selectedMimeType = null; document.getElementById("fileInput").value = ""; document.getElementById("filePreview").style.display = "none"; }
+    document.getElementById("clearFileBtn").onclick = clearFile;
+    async function askGemini(session, imageData, mimeType) {
+      const contents = session.messages.map((m, idx) => {
+        const isLast = idx === session.messages.length - 1, parts = new Array();
+        if (m.text) parts.push({ text: m.text });
+        if (isLast && imageData && mimeType) parts.push({ inline_data: { mime_type: mimeType, data: imageData.split(",").at(1) } });
+        return { role: m.role === "user" ? "user" : "model", parts: parts };
+      });
+      const res = await fetch(PROXY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: contents }) });
+      if (!res.ok) throw new Error("Server error: " + res.status);
+      const data = await res.json();
+      const c = data && data.candidates ? data.candidates.at(0) : null;
+      const p = c && c.content && c.content.parts ? c.content.parts.at(0) : null;
+      return (p && p.text) ? p.text : JSON.stringify(data);
+    }
+    async function handleSend() {
+      const input = document.getElementById("input"), text = input.value.trim();
+      if (!text && !selectedFile) return;
+      const img = selectedImageData, mime = selectedMimeType, fname = selectedFile ? selectedFile.name : null, session = getCurrentSession();
+      if (!session.messages.length) session.title = text ? text.slice(0, 28) : fname;
+      session.messages.push({ role: "user", text: text, imageData: img, fileName: fname });
+      saveSessions(); renderSidebar(); appendMessageDOM("user", text, img, fname);
+      input.value = ""; clearFile();
+      const loading = appendMessageDOM("ai", "Thinking...");
+      try { const reply = await askGemini(session, img, mime); loading.textContent = reply; session.messages.push({ role: "ai", text: reply }); saveSessions(); }
+      catch (err) { loading.textContent = "Error: " + err.message; }
+    }
+    document.getElementById("sendBtn").onclick = handleSend;
+    document.getElementById("input").onkeydown = (e) => { if (e.key === "Enter") handleSend(); };
+  </script>
+</body>
+</html>
