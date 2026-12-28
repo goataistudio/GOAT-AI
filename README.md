@@ -2,8 +2,8 @@
 
 A clean, fast, conversational AI assistant powered by Google Gemini—ready to use immediately with no API key setup required.
 
-- **Live Web App:** https://keera-11.github.io/GOAT-AI/
-- **Android APK Download:** https://github.com/keera-11/GOAT-AI/releases
+- **Live Web App:** https://github.io
+- **Android APK Download:** https://github.com
 
 ## Features
 
@@ -14,5 +14,5 @@ A clean, fast, conversational AI assistant powered by Google Gemini—ready to u
 
 ## How to Use
 
-- **On Web (Phone or Computer):** Open `https://keera-11.github.io/GOAT-AI/` and start chatting.
-- **On Android (APK):** Go to `https://github.com/keera-11/GOAT-AI/releases`, download the latest `app-debug.apk`, and tap **Install**.
+- **On Web (Phone or Computer):** Open `https://github.io` and start chatting.
+- **On Android (APK):** Go to `https://github.com`, download the latest `app-debug.apk`, and tap **Install**.
