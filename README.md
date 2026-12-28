@@ -2,7 +2,7 @@
 
 A clean, fast, conversational AI assistant powered by Google Gemini—ready to use immediately with no API key setup required.
 
-- **Live Web App:** https://github.io
+- **Live Web App:** https://goataistudio.github.io/GOAT-AI/
 - **Android APK Download:** https://github.com
 
 ## Features
