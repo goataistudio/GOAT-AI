@@ -80,20 +80,22 @@ jobs:
           {
             "name": "goat-ai",
             "version": "1.0.0",
+            "description": "GOAT AI Desktop Assistant",
+            "author": "GOAT AI Studio",
             "main": "main.js",
             "build": {
               "appId": "com.goatai.mac",
               "productName": "GOAT AI",
               "mac": {
                 "target": "dmg",
-                "arch": ["universal"],
+                "arch": ["arm64"],
                 "identity": null
               }
             }
           }
           EOF
           npm install --save-dev electron electron-builder
-          npx electron-builder --mac
+          npx electron-builder --mac --publish never
 
       - name: Upload Mac DMG to GitHub Releases
         uses: softprops/action-gh-release@v2
