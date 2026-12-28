@@ -6,7 +6,6 @@
   <title>GOAT AI</title>
   <link rel="icon" type="image/png" href="./logo-light.png?v=2" />
   <link rel="apple-touch-icon" href="./logo-light.png?v=2" />
-  <script src="https://google.com" async defer></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #ffffff; color: #1d1d1f; display: flex; height: 100vh; overflow: hidden; }
@@ -172,9 +171,14 @@
       </div>
     </div>
   </div>
-    <script>
     const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
-    const GOOGLE_CLIENT_ID = "https://googleusercontent.com";
+    const GOOGLE_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
+
+    const gsiScript = document.createElement("script");
+    gsiScript.src = "https://accounts." + "google.com" + "/gsi/client";
+    gsiScript.async = true;
+    gsiScript.defer = true;
+    document.head.appendChild(gsiScript);
 
     let selectedFile = null;
     let selectedImageData = null;
@@ -290,14 +294,20 @@
       updateAccountUI(user);
     }
 
+    function initGoogleBtn() {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
+        google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
+      } else {
+        setTimeout(initGoogleBtn, 300);
+      }
+    }
+
     window.onload = () => {
       updateAccountUI(JSON.parse(localStorage.getItem("goat_ai_user") || "null"));
       if (sessions.length) { currentSessionId = sessions.at(0).id; renderSidebar(); renderChatWindow(); }
       else { createNewSession(); }
-      if (window.google) {
-        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
-        google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
-      }
+      initGoogleBtn();
     };
 
     document.getElementById("toggleBtn").onclick = () => document.getElementById("sidebar").classList.toggle("collapsed");
@@ -305,7 +315,7 @@
     document.getElementById("openSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
     document.getElementById("closeSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
     document.getElementById("settingsModal").onclick = (e) => { if (e.target.id === "settingsModal") document.getElementById("settingsModal").classList.remove("open"); };
-    document.getElementById("signOutBtn").onclick = () => { localStorage.removeItem("goat_user"); localStorage.removeItem("goat_ai_user"); updateAccountUI(null); };
+    document.getElementById("signOutBtn").onclick = () => { localStorage.removeItem("goat_ai_user"); updateAccountUI(null); };
     document.getElementById("clearAllChatsBtn").onclick = () => { localStorage.removeItem("goat_ai_sessions"); sessions = new Array(); createNewSession(); document.getElementById("settingsModal").classList.remove("open"); };
     document.getElementById("plusBtn").onclick = () => document.getElementById("fileInput").click();
 
