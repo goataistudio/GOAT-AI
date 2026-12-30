@@ -44,17 +44,24 @@
   .chip-btn:hover { background: #e8e8ed; }
 
   .chat { flex: 1; padding: 20px 28px; overflow-y: auto; display: none; flex-direction: column; gap: 14px; }
-  .msg-row { display: flex; flex-direction: column; max-width: 80%; }
+  .msg-row { display: flex; flex-direction: column; max-width: 82%; }
   .msg-row.user-row { align-self: flex-end; align-items: flex-end; }
   .msg-row.ai-row { align-self: flex-start; align-items: flex-start; }
   .msg { padding: 11px 16px; border-radius: 18px; line-height: 1.5; font-size: 14px; word-wrap: break-word; width: 100%; }
   .user { background: #007aff; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
   .ai { background: #f2f2f7; color: #1d1d1f; border-bottom-left-radius: 4px; }
   .thought-line { font-size: 12.5px; color: #8e8e93; margin-bottom: 6px; font-weight: 500; }
-  .msg-actions { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding: 0 4px; }
+  .msg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; padding: 0 4px; }
   .act-btn { background: none; border: none; color: #8e8e93; font-size: 12px; cursor: pointer; padding: 4px 7px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; }
   .act-btn:hover { background: #f2f2f7; color: #1d1d1f; }
   .act-btn.active { color: #007aff; font-weight: 600; }
+
+  /* Inline Message Editor */
+  .inline-edit-area { width: 100%; min-width: 240px; min-height: 80px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.2); padding: 8px 10px; font-size: 14px; line-height: 1.45; font-family: inherit; resize: vertical; outline: none; background: #fff; color: #1d1d1f; }
+  .inline-edit-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+  .edit-cancel-btn { background: rgba(0,0,0,0.12); color: inherit; border: none; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .edit-save-btn { background: #007aff; color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .user .edit-save-btn { background: #fff; color: #007aff; }
 
   .msg-media-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .msg img { max-width: 180px; max-height: 180px; border-radius: 10px; }
@@ -174,6 +181,7 @@
     .logo-light { display: none; }
     .logo-dark { display: block; }
     .ai { background: #1c1c1e; color: #f5f5f7; }
+    .inline-edit-area { background: #2c2c2e; color: #f5f5f7; border-color: #3a3a3c; }
     .act-btn:hover { background: #1c1c1e; color: #fff; }
     .canvas-pane { background: #121214; border-left-color: #2c2c2e; }
     .canvas-head { background: #161618; border-bottom-color: #2c2c2e; }
@@ -375,12 +383,15 @@ window.onerror = function(msg, url, line) {
   }
 };
 
-var PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
-var AUTH_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" +
+var PROXY_URL = "https://goat-ai-proxy." +
+  "keeratsingh783" + ".workers.dev";
+var AUTH_ID = "999943880620-" +
+  "pcnkdm0i9biempndim9jkia4nghl1k48" +
   ".apps.googleusercontent.com";
 
 var sTag = document.createElement("script");
-sTag.src = "https://accounts." + "google.com" + "/gsi/client";
+sTag.src = "https://accounts." +
+  "google.com" + "/gsi/client";
 sTag.async = true;
 document.head.appendChild(sTag);
 
@@ -392,7 +403,8 @@ var activeTool = "";
 var currentMode = localStorage.getItem("goat_ai_mode") || "auto";
 var sessions = [];
 try {
-  var saved = JSON.parse(localStorage.getItem("goat_ai_sessions"));
+  var rawS = localStorage.getItem("goat_ai_sessions");
+  var saved = JSON.parse(rawS);
   if (Array.isArray(saved)) sessions = saved;
 } catch (e) {}
 
@@ -406,7 +418,8 @@ function selectMode(mode) {
   currentMode = mode;
   localStorage.setItem("goat_ai_mode", mode);
   modePillText.textContent = modeLabels[mode];
-  document.querySelectorAll(".mode-opt").forEach(function(b) {
+  var opts = document.querySelectorAll(".mode-opt");
+  opts.forEach(function(b) {
     var m = b.getAttribute("data-mode");
     b.classList.toggle("selected", m === mode);
   });
@@ -487,8 +500,10 @@ function openCanvasWithCode(code) {
 
 function showCanvasTab(tab) {
   var isPrev = tab === "preview";
-  document.getElementById("tabCodeBtn").classList.toggle("active", !isPrev);
-  document.getElementById("tabPreviewBtn").classList.toggle("active", isPrev);
+  var cBtn = document.getElementById("tabCodeBtn");
+  var pBtn = document.getElementById("tabPreviewBtn");
+  cBtn.classList.toggle("active", !isPrev);
+  pBtn.classList.toggle("active", isPrev);
   canvasEditor.style.display = isPrev ? "none" : "block";
   canvasPreview.style.display = isPrev ? "block" : "none";
   if (isPrev) canvasPreview.srcdoc = canvasEditor.value;
@@ -514,16 +529,21 @@ document.getElementById("copyCanvasBtn").onclick = function() {
 };
 
 function getEffectiveMode(text, files) {
-  if (currentMode === "light" || currentMode === "pro") return currentMode;
-  if ((files && files.length) || text.length > 140) return "pro";
+  if (currentMode === "light" || currentMode === "pro") {
+    return currentMode;
+  }
+  if ((files && files.length) || text.length > 140) {
+    return "pro";
+  }
   return "light";
 }
 
 function esc(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  var s = String(str);
+  s = s.replace(/&/g, "&amp;");
+  s = s.replace(/</g, "&lt;");
+  s = s.replace(/>/g, "&gt;");
+  return s;
 }
 
 function renderMd(text) {
@@ -534,19 +554,19 @@ function renderMd(text) {
     var idx = blocks.length;
     var clean = c.replace(/\n$/, "");
     rawCodes.push(clean);
-    blocks.push(
-      '<div class="code-wrap"><div class="code-head"><span>' +
-      esc(l || "code") + '</span>' +
-      '<button type="button" class="code-open-btn" data-cidx="' + idx +
-      '">Open in Canvas</button></div><pre><code>' +
-      esc(clean) + "</code></pre></div>"
-    );
+    var h = '<div class="code-wrap"><div class="code-head">';
+    h += "<span>" + esc(l || "code") + "</span>";
+    h += '<button type="button" class="code-open-btn" ';
+    h += 'data-cidx="' + idx + '">Open in Canvas</button>';
+    h += "</div><pre><code>" + esc(clean);
+    h += "</code></pre></div>";
+    blocks.push(h);
     return "___CB_" + idx + "___";
   });
-  out = esc(out)
-    .replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  out = esc(out);
+  out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
   var lines = out.split("\n");
   var html = "";
   for (var i = 0; i < lines.length; i++) {
@@ -558,9 +578,8 @@ function renderMd(text) {
     }
   }
   for (var j = 0; j < blocks.length; j++) {
-    html = html
-      .replace("<p>___CB_" + j + "___</p>", blocks[j])
-      .replace("___CB_" + j + "___", blocks[j]);
+    html = html.replace("<p>___CB_" + j + "___</p>", blocks[j]);
+    html = html.replace("___CB_" + j + "___", blocks[j]);
   }
   return { html: html, codes: rawCodes };
 }
@@ -577,18 +596,16 @@ function setThoughtLabel(bubble, secLabel) {
 
 function formatDisplayName(raw) {
   if (!raw) return "";
-  return raw
-    .trim()
-    .split(/\s+/)
-    .map(function(w) {
-      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-    })
-    .join(" ");
+  return raw.trim().split(/\s+/).map(function(w) {
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }).join(" ");
 }
 
 function updateGreeting() {
-  var u = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-  var pref = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
+  var uRaw = localStorage.getItem("goat_ai_user") || "null";
+  var u = JSON.parse(uRaw);
+  var pRaw = localStorage.getItem("goat_ai_preferred_name") || "";
+  var pref = pRaw.trim();
   var rawName = pref || (u && u.name ? u.name.split(" ")[0] : "");
   var name = formatDisplayName(rawName);
   var el = document.getElementById("welcomeGreeting");
@@ -641,7 +658,9 @@ function createNewSession() {
 }
 
 function getSession() {
-  var s = sessions.find(function(x) { return x.id === currentSessionId; });
+  var s = sessions.find(function(x) {
+    return x.id === currentSessionId;
+  });
   if (!s) {
     createNewSession();
     s = sessions[0];
@@ -651,12 +670,14 @@ function getSession() {
 
 function renderSidebar() {
   var list = document.getElementById("chatList");
-  var q = (document.getElementById("searchChats").value || "").toLowerCase();
+  var qEl = document.getElementById("searchChats");
+  var q = (qEl.value || "").toLowerCase();
   list.innerHTML = "";
   sessions.forEach(function(s) {
     if (q && s.title.toLowerCase().indexOf(q) === -1) return;
     var item = document.createElement("div");
-    item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
+    var act = s.id === currentSessionId ? " active" : "";
+    item.className = "chat-item" + act;
     var span = document.createElement("span");
     span.textContent = s.title;
     var del = document.createElement("button");
@@ -664,7 +685,9 @@ function renderSidebar() {
     del.textContent = "✕";
     del.onclick = function(e) {
       e.stopPropagation();
-      sessions = sessions.filter(function(x) { return x.id !== s.id; });
+      sessions = sessions.filter(function(x) {
+        return x.id !== s.id;
+      });
       if (!sessions.length) createNewSession();
       else {
         currentSessionId = sessions[0].id;
@@ -700,7 +723,9 @@ function renderChat() {
   welcome.style.display = "none";
   chat.style.display = "flex";
   s.messages.forEach(function(m, idx) {
-    appendMsg(m.role, m.text, m.attachments || [], m.thoughtTime || "", idx);
+    var atts = m.attachments || [];
+    var tt = m.thoughtTime || "";
+    appendMsg(m.role, m.text, atts, tt, idx);
   });
 }
 
@@ -711,33 +736,96 @@ function speakText(text, btn) {
     btn.textContent = "🔊";
     return;
   }
-  var u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
+  var clean = text.replace(/[*#_`]/g, "");
+  var u = new SpeechSynthesisUtterance(clean);
   btn.textContent = "⏹️";
   u.onend = function() { btn.textContent = "🔊"; };
   u.onerror = function() { btn.textContent = "🔊"; };
   window.speechSynthesis.speak(u);
 }
 
-function attachAiActions(row, getPlainText) {
+function startInlineEdit(role, box, msgIdx) {
+  var s = getSession();
+  var m = s.messages[msgIdx];
+  if (!m) return;
+  var origText = m.text || "";
+  box.innerHTML = "";
+
+  var ta = document.createElement("textarea");
+  ta.className = "inline-edit-area";
+  ta.value = origText;
+
+  var btnRow = document.createElement("div");
+  btnRow.className = "inline-edit-btns";
+
+  var cancelBtn = document.createElement("button");
+  cancelBtn.type = "button";
+  cancelBtn.className = "edit-cancel-btn";
+  cancelBtn.textContent = "Cancel";
+  cancelBtn.onclick = function() {
+    renderChat();
+  };
+
+  var saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "edit-save-btn";
+  saveBtn.textContent = role === "user" ? "Save & Send" : "Save";
+  saveBtn.onclick = function() {
+    var updated = ta.value.trim();
+    if (!updated) return;
+    if (role === "user") {
+      var keptAtts = m.attachments || [];
+      s.messages = s.messages.slice(0, msgIdx);
+      saveSessions();
+      renderChat();
+      runPrompt(updated, keptAtts);
+    } else {
+      m.text = updated;
+      saveSessions();
+      renderChat();
+    }
+  };
+
+  btnRow.appendChild(cancelBtn);
+  btnRow.appendChild(saveBtn);
+  box.appendChild(ta);
+  box.appendChild(btnRow);
+  ta.focus();
+}
+
+function attachAiActions(row, box, msgIdx) {
   var old = row.querySelector(".msg-actions");
   if (old) old.remove();
   var bar = document.createElement("div");
   bar.className = "msg-actions";
 
+  function getCurText() {
+    var s = getSession();
+    var m = s.messages[msgIdx];
+    return m ? (m.text || "") : "";
+  }
+
   var copyBtn = document.createElement("button");
   copyBtn.className = "act-btn";
   copyBtn.textContent = "📋 Copy";
   copyBtn.onclick = function() {
-    navigator.clipboard.writeText(getPlainText());
+    navigator.clipboard.writeText(getCurText());
     copyBtn.textContent = "✓ Copied";
     setTimeout(function() { copyBtn.textContent = "📋 Copy"; }, 1400);
+  };
+
+  var editBtn = document.createElement("button");
+  editBtn.className = "act-btn";
+  editBtn.textContent = "✎ Edit";
+  editBtn.onclick = function() {
+    startInlineEdit("ai", box, msgIdx);
   };
 
   var readBtn = document.createElement("button");
   readBtn.className = "act-btn";
   readBtn.textContent = "🔊";
   readBtn.title = "Read aloud";
-  readBtn.onclick = function() { speakText(getPlainText(), readBtn); };
+  readBtn.onclick = function() { speakText(getCurText(), readBtn); };
 
   var upBtn = document.createElement("button");
   upBtn.className = "act-btn";
@@ -761,6 +849,7 @@ function attachAiActions(row, getPlainText) {
   regenBtn.onclick = function() { regenerateLast(); };
 
   bar.appendChild(copyBtn);
+  bar.appendChild(editBtn);
   bar.appendChild(readBtn);
   bar.appendChild(upBtn);
   bar.appendChild(downBtn);
@@ -774,7 +863,8 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
   chat.style.display = "flex";
 
   var row = document.createElement("div");
-  row.className = "msg-row " + (role === "user" ? "user-row" : "ai-row");
+  var rCls = role === "user" ? "user-row" : "ai-row";
+  row.className = "msg-row " + rCls;
 
   var div = document.createElement("div");
   div.className = "msg " + role;
@@ -821,24 +911,30 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
   if (role === "user" && text) {
     var uBar = document.createElement("div");
     uBar.className = "msg-actions";
+
+    var uCopyBtn = document.createElement("button");
+    uCopyBtn.className = "act-btn";
+    uCopyBtn.textContent = "📋 Copy";
+    uCopyBtn.onclick = function() {
+      navigator.clipboard.writeText(text);
+      uCopyBtn.textContent = "✓ Copied";
+      setTimeout(function() { uCopyBtn.textContent = "📋 Copy"; }, 1400);
+    };
+
     var editBtn = document.createElement("button");
     editBtn.className = "act-btn";
     editBtn.textContent = "✎ Edit";
     editBtn.onclick = function() {
-      var inp = document.getElementById("input");
-      inp.value = text;
-      inp.focus();
       if (typeof msgIdx === "number") {
-        var s = getSession();
-        s.messages = s.messages.slice(0, msgIdx);
-        saveSessions();
-        renderChat();
+        startInlineEdit("user", box, msgIdx);
       }
     };
+
+    uBar.appendChild(uCopyBtn);
     uBar.appendChild(editBtn);
     row.appendChild(uBar);
   } else if (role === "ai" && text && text !== "Thinking...") {
-    attachAiActions(row, function() { return text; });
+    attachAiActions(row, box, msgIdx);
   }
 
   chat.appendChild(row);
@@ -847,7 +943,8 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
 }
 
 function parseJwt(token) {
-  var b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  var p = token.split(".")[1];
+  var b64 = p.replace(/-/g, "+").replace(/_/g, "/");
   return JSON.parse(atob(b64));
 }
 
@@ -891,8 +988,9 @@ function initAuth() {
       client_id: AUTH_ID,
       callback: handleAuth
     });
+    var btnBox = document.getElementById("googleBtnContainer");
     google.accounts.id.renderButton(
-      document.getElementById("googleBtnContainer"),
+      btnBox,
       { theme: "outline", size: "large", width: "300" }
     );
   } else {
@@ -912,116 +1010,4 @@ document.querySelectorAll(".chip-btn[data-prompt]").forEach(function(b) {
 document.getElementById("chipFilesBtn").onclick = function() {
   document.getElementById("fileInput").click();
 };
-document.getElementById("toggleBtn").onclick = function() {
-  document.getElementById("sidebar").classList.toggle("collapsed");
-};
-document.getElementById("newChatBtn").onclick = function() {
-  pendingFiles = [];
-  renderChips();
-  setTool("");
-  createNewSession();
-};
-document.getElementById("openSettingsBtn").onclick = function() {
-  document.getElementById("settingsModal").classList.add("open");
-};
-document.getElementById("closeSettingsBtn").onclick = function() {
-  document.getElementById("settingsModal").classList.remove("open");
-};
-document.getElementById("saveGuestNameBtn").onclick = function() {
-  var v = document.getElementById("preLoginNameInput").value.trim();
-  localStorage.setItem("goat_ai_preferred_name", v);
-  updateAccountUI(null);
-  var btn = document.getElementById("saveGuestNameBtn");
-  btn.textContent = "Saved!";
-  setTimeout(function() { btn.textContent = "Save"; }, 1200);
-};
-document.getElementById("saveNameBtn").onclick = function() {
-  var v = document.getElementById("preferredNameInput").value.trim();
-  localStorage.setItem("goat_ai_preferred_name", v);
-  var u = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-  updateAccountUI(u);
-  var btn = document.getElementById("saveNameBtn");
-  btn.textContent = "Saved!";
-  setTimeout(function() { btn.textContent = "Save"; }, 1200);
-};
-document.getElementById("signOutBtn").onclick = function() {
-  localStorage.removeItem("goat_ai_user");
-  localStorage.removeItem("goat_ai_preferred_name");
-  updateAccountUI(null);
-};
-document.getElementById("clearAllChatsBtn").onclick = function() {
-  localStorage.removeItem("goat_ai_sessions");
-  sessions = [];
-  createNewSession();
-  document.getElementById("settingsModal").classList.remove("open");
-};
-
-function renderChips() {
-  var list = document.getElementById("filePreviewList");
-  list.innerHTML = "";
-  list.style.display = pendingFiles.length ? "flex" : "none";
-  pendingFiles.forEach(function(f, idx) {
-    var chip = document.createElement("div");
-    chip.className = "file-chip";
-    chip.textContent = f.name + " ";
-    var rm = document.createElement("button");
-    rm.textContent = "✕";
-    rm.onclick = function() {
-      pendingFiles.splice(idx, 1);
-      renderChips();
-    };
-    chip.appendChild(rm);
-    list.appendChild(chip);
-  });
-}
-
-document.getElementById("fileInput").onchange = function(e) {
-  var files = Array.from(e.target.files || []);
-  files.forEach(function(file) {
-    var r = new FileReader();
-    r.onload = function(ev) {
-      pendingFiles.push({
-        name: file.name,
-        isImage: file.type.startsWith("image/"),
-        mime: file.type || "application/octet-stream",
-        dataUrl: ev.target.result
-      });
-      renderChips();
-    };
-    r.readAsDataURL(file);
-  });
-  document.getElementById("fileInput").value = "";
-};
-
-async function askGemini(session, files, text, isVoice) {
-  var mode = getEffectiveMode(text, files);
-  var pref = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
-  var nameRule = pref ? (" Address the user as " + pref + ".") : "";
-  var modeRule = mode === "pro"
-    ? " Provide thorough, step-by-step, expert-level reasoning."
-    : " Be concise and helpful.";
-  var toolRule = "";
-  if (activeTool === "research") {
-    toolRule = " Format as a comprehensive Deep Research report with" +
-      " headings, key findings, pros/cons, and conclusion.";
-  } else if (activeTool === "canvas") {
-    toolRule = " Output clean, complete, single-file code inside one" +
-      " fenced markdown code block so it opens in Canvas.";
-  } else if (activeTool === "search") {
-    toolRule = " Provide verified, factual, structured information.";
-  }
-  if (isVoice) {
-    toolRule = " Reply in 2 short spoken sentences with no markdown.";
-  }
-  var sys = "You are GOAT AI. GOAT AI was created by Jaskeerat Singh." +
-    nameRule + modeRule + toolRule;
-
-  var recent = session.messages.slice(-10);
-  var contents = recent.map(function(m, idx) {
-    var parts = [];
-    if (m.text) parts.push({ text: m.text });
-    if (idx === recent.length - 1 && files.length) {
-      files.forEach(function(att) {
-        var commaIdx = att.dataUrl.indexOf(",");
-        var b64Str = commaIdx > -1 ? att.dataUrl.slice(commaIdx + 1) : "";
-        var item = { inline_data: { mime_type: att.mime, data: b64Str } };
+document.getElementById("toggleBtn").onclick = function()
