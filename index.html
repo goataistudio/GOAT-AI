@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GOAT AI</title>
-  <link rel="icon" type="image/png" href="./logo-light.png?v=2" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/png" href="./logo-dark.png?v=2" media="(prefers-color-scheme: dark)" />
-  <link rel="apple-touch-icon" href="./logo-light.png?v=2" />
+  <link rel="preconnect" href="https://workers.dev" crossorigin />
+  <link rel="icon" type="image/png" href="./logo-light.png?v=3" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="./logo-dark.png?v=3" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="./logo-light.png?v=3" />
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #ffffff; color: #1d1d1f; display: flex; height: 100vh; overflow: hidden; }
@@ -37,7 +38,7 @@
     .welcome-logo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.38); }
     .logo-dark { display: none; }
     .welcome h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.3px; }
-    .welcome p { margin: 6px 0 0; font-size: 14px; color: #8e8e93; max-width: 360px; line-height: 1.4; }
+    .welcome p { margin: 8px 0 0; font-size: 15px; color: #6e6e73; max-width: 380px; line-height: 1.45; }
     .chat { flex: 1; padding: 20px 28px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
     .msg { max-width: 72%; padding: 10px 15px; border-radius: 16px; line-height: 1.45; font-size: 14px; word-wrap: break-word; white-space: pre-wrap; }
     .user { background: #007aff; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -55,6 +56,7 @@
     input[type="text"]::placeholder { color: #8e8e93; }
     .send-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #007aff; color: #ffffff; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .send-btn:hover { background: #0062cc; }
+    .send-btn:disabled { opacity: 0.5; cursor: default; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #ffffff; color: #1d1d1f; width: 100%; max-width: 380px; border-radius: 20px; padding: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 16px; max-height: 90vh; overflow-y: auto; }
@@ -69,9 +71,9 @@
     .profile-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .profile-email { font-size: 12px; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-row { display: flex; gap: 8px; align-items: center; }
-    .name-input { flex: 1; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #1d1d1f; outline: none; }
+    .name-input { flex: 1; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #1d1d1f; outline: none; }
     .name-input:focus { border-color: #007aff; }
-    .primary-btn { background: #007aff; color: #ffffff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .primary-btn { background: #007aff; color: #ffffff; border: none; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .primary-btn:hover { background: #0062cc; }
     .danger-btn, .secondary-btn { border: none; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; width: 100%; }
     .secondary-btn { background: #e5e5ea; color: #1d1d1f; }
@@ -82,6 +84,12 @@
     .icon-switch-wrap.light-selected .icon-switch-thumb { transform: translateX(100%); }
     .icon-option { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; font-size: 12px; font-weight: 600; color: #1d1d1f; }
     .icon-option img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .toggle-pill { width: 46px; height: 26px; background: #d1d1d6; border-radius: 13px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; border: none; padding: 0; }
+    .toggle-pill.on { background: #34c759; }
+    .toggle-pill::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s; }
+    .toggle-pill.on::after { transform: translateX(20px); }
+    .update-status { font-size: 12px; color: #8e8e93; }
     @media (prefers-color-scheme: dark) {
       body, .main { background: #0d0d0f; color: #f5f5f7; }
       .sidebar { background: #161618; border-right-color: #2c2c2e; }
@@ -96,6 +104,7 @@
       .sidebar-toggle { color: #98989d; }
       .sidebar-toggle:hover { background: #2c2c2e; color: #ffffff; }
       .app-title, .welcome h1 { color: #f5f5f7; }
+      .welcome p { color: #aeaeb2; }
       .logo-crop { box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
       .logo-light { display: none; }
       .logo-dark { display: block; }
@@ -110,6 +119,7 @@
       .icon-switch-wrap { background: #1c1c1e; }
       .icon-switch-thumb { background: #3a3a3c; }
       .icon-option { color: #f5f5f7; }
+      .toggle-pill { background: #48484a; }
     }
   </style>
 </head>
@@ -134,8 +144,8 @@
     </div>
     <div class="welcome" id="welcome">
       <div class="logo-crop">
-        <img src="./logo-light.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-light" />
-        <img src="./logo-dark.png?v=2" alt="GOAT AI Logo" class="welcome-logo logo-dark" />
+        <img src="./logo-light.png?v=3" alt="GOAT AI Logo" class="welcome-logo logo-light" />
+        <img src="./logo-dark.png?v=3" alt="GOAT AI Logo" class="welcome-logo logo-dark" />
       </div>
       <h1>GOAT AI</h1>
       <p id="welcomeGreeting">What can I help you with today?</p>
@@ -155,6 +165,8 @@
       </div>
     </div>
   </div>
+
+  <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -192,14 +204,25 @@
         <div class="icon-switch-wrap" id="iconSwitch">
           <div class="icon-switch-thumb"></div>
           <div class="icon-option" data-icon="dark">
-            <img src="./logo-dark.png?v=2" alt="Dark Icon" />
+            <img src="./logo-dark.png?v=3" alt="Dark Icon" />
             <span>Dark</span>
           </div>
           <div class="icon-option" data-icon="light">
-            <img src="./logo-light.png?v=2" alt="Light Icon" />
+            <img src="./logo-light.png?v=3" alt="Light Icon" />
             <span>Light</span>
           </div>
         </div>
+      </div>
+      <div class="setting-card" id="apkUpdateCard" style="display: none;">
+        <div class="setting-label">App Updates</div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">Auto-Download Updates</div>
+            <div class="update-status" id="updateStatusText">Automatically download & prompt to install new APKs</div>
+          </div>
+          <button class="toggle-pill" id="autoUpdateToggle" aria-label="Toggle Auto Update"></button>
+        </div>
+        <button class="secondary-btn" id="checkUpdateNowBtn">Check for Updates Now</button>
       </div>
       <div class="setting-card">
         <div class="setting-label">Chat History</div>
@@ -207,9 +230,42 @@
       </div>
     </div>
   </div>
+
+  <!-- Preferred Name Pop-Up After Google Sign-In -->
+  <div class="modal-backdrop" id="namePromptModal" style="z-index: 120;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Welcome to GOAT AI</h2>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #8e8e93;">
+        What preferred name should GOAT AI call you?
+      </p>
+      <input type="text" class="name-input" id="popupPreferredNameInput" placeholder="Enter your preferred name (e.g. Keerat)..." style="width: 100%;" />
+      <button class="primary-btn" id="confirmPopupNameBtn" style="width: 100%; padding: 11px;">Continue</button>
+    </div>
+  </div>
+
+  <!-- Auto-Update Prompt Modal (APK Only) -->
+  <div class="modal-backdrop" id="autoUpdatePromptModal" style="z-index: 110;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Automatic Updates</h2>
+        <button class="close-modal" id="dismissAutoUpdateBtn">✕</button>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #8e8e93;">
+        Would you like GOAT AI to automatically download new updates in the background and open the installer when a new version is released?
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="primary-btn" id="enableAutoUpdateBtn" style="width: 100%; padding: 11px;">Turn On Auto-Download</button>
+        <button class="secondary-btn" id="notNowAutoUpdateBtn">Not Now</button>
+      </div>
+    </div>
+  </div>
+
 <script>
     const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
     const GOOGLE_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
+    const GITHUB_RELEASES_API = "https://github.com";
 
     const gsiScript = document.createElement("script");
     gsiScript.src = "https://accounts." + "google.com" + "/gsi/client";
@@ -217,7 +273,7 @@
     gsiScript.defer = true;
     document.head.appendChild(gsiScript);
 
-    let selectedFile = null, selectedImageData = null, selectedMimeType = null, currentSessionId = null;
+    let selectedFile = null, selectedImageData = null, selectedMimeType = null, currentSessionId = null, isSending = false;
     let sessions = new Array();
     try { const s = JSON.parse(localStorage.getItem("goat_ai_sessions")); if (Array.isArray(s)) sessions = s; } catch (e) {}
 
@@ -312,28 +368,139 @@
       }
       updateWelcomeGreeting();
     }
+
+    function openNamePrompt(defaultVal) {
+      const inp = document.getElementById("popupPreferredNameInput");
+      inp.value = defaultVal || "";
+      document.getElementById("namePromptModal").classList.add("open");
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function savePopupName() {
+      const inp = document.getElementById("popupPreferredNameInput");
+      const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+      const val = inp.value.trim() || (user && user.name ? user.name.split(" ")[0] : "");
+      localStorage.setItem("goat_ai_preferred_name", val);
+      localStorage.setItem("goat_ai_name_confirmed", "true");
+      document.getElementById("namePromptModal").classList.remove("open");
+      updateAccountUI(user);
+    }
+
+    document.getElementById("confirmPopupNameBtn").onclick = savePopupName;
+    document.getElementById("popupPreferredNameInput").onkeydown = (e) => { if (e.key === "Enter") savePopupName(); };
+
     function handleGoogleCredentialResponse(res) {
       const p = parseJwt(res.credential), user = { name: p.name, email: p.email, picture: p.picture };
       const preName = document.getElementById("preLoginNameInput").value.trim();
+      localStorage.setItem("goat_ai_user", JSON.stringify(user));
+      document.getElementById("settingsModal").classList.remove("open");
       if (preName) {
         localStorage.setItem("goat_ai_preferred_name", preName);
-      } else if (!localStorage.getItem("goat_ai_preferred_name") && p.given_name) {
-        localStorage.setItem("goat_ai_preferred_name", p.given_name);
+        localStorage.setItem("goat_ai_name_confirmed", "true");
+        updateAccountUI(user);
+      } else {
+        const suggested = p.given_name || (p.name ? p.name.split(" ")[0] : "");
+        localStorage.setItem("goat_ai_preferred_name", suggested);
+        updateAccountUI(user);
+        openNamePrompt(suggested);
       }
-      localStorage.setItem("goat_ai_user", JSON.stringify(user));
-      updateAccountUI(user);
     }
+
     function initGoogleBtn() {
       if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
         google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
       } else { setTimeout(initGoogleBtn, 300); }
     }
+
+    function isAndroidAPK() {
+      return !!(window.AndroidUpdater && typeof window.AndroidUpdater.getVersionCode === "function");
+    }
+
+    function updateAutoUpdateUI() {
+      const enabled = localStorage.getItem("goat_ai_auto_update") === "true";
+      const pill = document.getElementById("autoUpdateToggle");
+      if (pill) pill.classList.toggle("on", enabled);
+    }
+
+    async function checkAndInstallAPKUpdate(manual) {
+      if (!isAndroidAPK()) return;
+      const statusEl = document.getElementById("updateStatusText");
+      try {
+        if (manual && statusEl) statusEl.textContent = "Checking GitHub for updates...";
+        const currentCode = Number(window.AndroidUpdater.getVersionCode());
+        const res = await fetch(GITHUB_RELEASES_API, { cache: "no-store" });
+        if (!res.ok) throw new Error("GitHub check failed");
+        const rel = await res.json();
+        const tag = rel.tag_name || "";
+        const parts = tag.split(".");
+        const latestCode = Number(parts[parts.length - 1]);
+        const apkAsset = Array.isArray(rel.assets) ? rel.assets.find(a => a.name && a.name.endsWith(".apk")) : null;
+
+        if (latestCode && latestCode > currentCode && apkAsset && apkAsset.browser_download_url) {
+          if (statusEl) statusEl.textContent = "Downloading " + tag + "...";
+          if (!window.AndroidUpdater.canInstallPackages()) {
+            window.AndroidUpdater.requestInstallPermission();
+            if (statusEl) statusEl.textContent = "Allow 'Install unknown apps', then tap Check again.";
+            return;
+          }
+          window.AndroidUpdater.downloadAndInstall(apkAsset.browser_download_url, tag);
+        } else if (manual && statusEl) {
+          statusEl.textContent = "You're up to date (Build " + currentCode + ").";
+        }
+      } catch (err) {
+        if (manual && statusEl) statusEl.textContent = "Could not check updates right now.";
+      }
+    }
+
+    function initAPKUpdater() {
+      if (!isAndroidAPK()) return;
+      document.getElementById("apkUpdateCard").style.display = "flex";
+      updateAutoUpdateUI();
+
+      const setting = localStorage.getItem("goat_ai_auto_update");
+      if (setting === null) {
+        document.getElementById("autoUpdatePromptModal").classList.add("open");
+      } else if (setting === "true") {
+        checkAndInstallAPKUpdate(false);
+      }
+    }
+
     window.onload = () => {
-      updateAccountUI(JSON.parse(localStorage.getItem("goat_ai_user") || "null"));
+      const savedUser = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+      updateAccountUI(savedUser);
       if (sessions.length) { currentSessionId = sessions.at(0).id; renderSidebar(); renderChatWindow(); } else { createNewSession(); }
       initGoogleBtn();
+      initAPKUpdater();
+
+      if (savedUser && localStorage.getItem("goat_ai_name_confirmed") !== "true") {
+        const existing = localStorage.getItem("goat_ai_preferred_name") || (savedUser.name ? savedUser.name.split(" ")[0] : "");
+        openNamePrompt(existing);
+      }
     };
+
+    document.getElementById("enableAutoUpdateBtn").onclick = () => {
+      localStorage.setItem("goat_ai_auto_update", "true");
+      updateAutoUpdateUI();
+      document.getElementById("autoUpdatePromptModal").classList.remove("open");
+      checkAndInstallAPKUpdate(true);
+    };
+    document.getElementById("notNowAutoUpdateBtn").onclick = () => {
+      localStorage.setItem("goat_ai_auto_update", "false");
+      updateAutoUpdateUI();
+      document.getElementById("autoUpdatePromptModal").classList.remove("open");
+    };
+    document.getElementById("dismissAutoUpdateBtn").onclick = () => {
+      document.getElementById("autoUpdatePromptModal").classList.remove("open");
+    };
+    document.getElementById("autoUpdateToggle").onclick = () => {
+      const next = localStorage.getItem("goat_ai_auto_update") !== "true";
+      localStorage.setItem("goat_ai_auto_update", next ? "true" : "false");
+      updateAutoUpdateUI();
+      if (next) checkAndInstallAPKUpdate(true);
+    };
+    document.getElementById("checkUpdateNowBtn").onclick = () => checkAndInstallAPKUpdate(true);
+
     document.getElementById("toggleBtn").onclick = () => document.getElementById("sidebar").classList.toggle("collapsed");
     document.getElementById("newChatBtn").onclick = () => { clearFile(); createNewSession(); };
     document.getElementById("openSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
@@ -342,6 +509,7 @@
     document.getElementById("saveNameBtn").onclick = () => {
       const val = document.getElementById("preferredNameInput").value.trim();
       localStorage.setItem("goat_ai_preferred_name", val);
+      localStorage.setItem("goat_ai_name_confirmed", "true");
       updateAccountUI(JSON.parse(localStorage.getItem("goat_ai_user") || "null"));
       const btn = document.getElementById("saveNameBtn");
       btn.textContent = "Saved!";
@@ -350,23 +518,56 @@
     document.getElementById("signOutBtn").onclick = () => {
       localStorage.removeItem("goat_ai_user");
       localStorage.removeItem("goat_ai_preferred_name");
+      localStorage.removeItem("goat_ai_name_confirmed");
       updateAccountUI(null);
     };
     document.getElementById("clearAllChatsBtn").onclick = () => { localStorage.removeItem("goat_ai_sessions"); sessions = new Array(); createNewSession(); document.getElementById("settingsModal").classList.remove("open"); };
     document.getElementById("plusBtn").onclick = () => document.getElementById("fileInput").click();
-    document.getElementById("fileInput").onchange = (e) => {
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.8), mime: "image/jpeg" });
+          };
+          img.onerror = () => resolve({ dataUrl: ev.target.result, mime: file.type });
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("fileInput").onchange = async (e) => {
       const file = e.target.files.item(0); if (!file) return;
       selectedFile = file; selectedImageData = null; selectedMimeType = file.type;
-      if (file.type.startsWith("image/")) { const r = new FileReader(); r.onload = (ev) => { selectedImageData = ev.target.result; }; r.readAsDataURL(file); }
-      document.getElementById("fileName").textContent = "📎 " + file.name; document.getElementById("filePreview").style.display = "flex";
+      document.getElementById("fileName").textContent = "📎 " + file.name;
+      document.getElementById("filePreview").style.display = "flex";
+      if (file.type.startsWith("image/")) {
+        const compressed = await compressImageFile(file);
+        selectedImageData = compressed.dataUrl;
+        selectedMimeType = compressed.mime;
+      }
     };
     function clearFile() { selectedFile = null; selectedImageData = null; selectedMimeType = null; document.getElementById("fileInput").value = ""; document.getElementById("filePreview").style.display = "none"; }
     document.getElementById("clearFileBtn").onclick = clearFile;
-    async function askGemini(session, imageData, mimeType) {
+
+    async function askGeminiStream(session, imageData, mimeType, onChunk) {
       const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
       const nameInstruction = prefName ? " The user's preferred name is " + prefName + "; address them by that name naturally when appropriate." : "";
-      const contents = session.messages.map((m, idx) => {
-        const isLast = idx === session.messages.length - 1, parts = new Array();
+      const recent = session.messages.slice(-12);
+      const contents = recent.map((m, idx) => {
+        const isLast = idx === recent.length - 1, parts = new Array();
         if (m.text) parts.push({ text: m.text });
         if (isLast && imageData && mimeType) parts.push({ inline_data: { mime_type: mimeType, data: imageData.split(",").at(1) } });
         return { role: m.role === "user" ? "user" : "model", parts: parts };
@@ -375,29 +576,82 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          stream: true,
           system_instruction: {
-            parts: [{ text: "You are GOAT AI. Follow these exact rules: 1) If someone asks 'who made you', 'who created you', or 'who built you', answer: 'GOAT'. 2) If someone asks 'who made GOAT', 'who created GOAT', or 'who built GOAT', answer: 'Jaskeerat Singh'. Never mention Google." + nameInstruction }]
+            parts: [{ text: "You are GOAT AI. Be concise, direct, and fast. Follow these exact rules: 1) If someone asks 'who made you', 'who created you', or 'who built you', answer: 'GOAT'. 2) If someone asks 'who made GOAT', 'who created GOAT', or 'who built GOAT', answer: 'Jaskeerat Singh'. Never mention Google." + nameInstruction }]
+          },
+          generationConfig: {
+            thinkingConfig: { thinkingBudget: 0 }
           },
           contents: contents
         })
       });
       if (!res.ok) throw new Error("Server error: " + res.status);
+
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "", fullText = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const chunk = JSON.parse(jsonStr);
+              const part = chunk?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (part) {
+                fullText += part;
+                onChunk(fullText);
+              }
+            } catch (_) {}
+          }
+        }
+        return fullText;
+      }
+
       const data = await res.json();
       const c = data && data.candidates ? data.candidates.at(0) : null;
       const p = c && c.content && c.content.parts ? c.content.parts.at(0) : null;
-      return (p && p.text) ? p.text : JSON.stringify(data);
+      const reply = (p && p.text) ? p.text : JSON.stringify(data);
+      onChunk(reply);
+      return reply;
     }
+
     async function handleSend() {
+      if (isSending) return;
       const input = document.getElementById("input"), text = input.value.trim();
       if (!text && !selectedFile) return;
+      isSending = true;
+      document.getElementById("sendBtn").disabled = true;
+
       const img = selectedImageData, mime = selectedMimeType, fname = selectedFile ? selectedFile.name : null, session = getCurrentSession();
       if (!session.messages.length) session.title = text ? text.slice(0, 28) : fname;
       session.messages.push({ role: "user", text: text, imageData: img, fileName: fname });
       saveSessions(); renderSidebar(); appendMessageDOM("user", text, img, fname);
       input.value = ""; clearFile();
-      const loading = appendMessageDOM("ai", "Thinking...");
-      try { const reply = await askGemini(session, img, mime); loading.textContent = reply; session.messages.push({ role: "ai", text: reply }); saveSessions(); }
-      catch (err) { loading.textContent = "Error: " + err.message; }
+
+      const chat = document.getElementById("chat");
+      const loading = appendMessageDOM("ai", "...");
+      try {
+        const reply = await askGeminiStream(session, img, mime, (partial) => {
+          loading.textContent = partial;
+          chat.scrollTop = chat.scrollHeight;
+        });
+        session.messages.push({ role: "ai", text: reply });
+        saveSessions();
+      } catch (err) {
+        loading.textContent = "Error: " + err.message;
+      } finally {
+        isSending = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
     }
     document.getElementById("sendBtn").onclick = handleSend;
     document.getElementById("input").onkeydown = (e) => { if (e.key === "Enter") handleSend(); };
@@ -407,7 +661,7 @@
       iconSwitch.classList.toggle("light-selected", mode === "light");
       localStorage.setItem("goat_ai_app_icon", mode);
       document.querySelectorAll('link[rel="icon"]').forEach(el => {
-        el.href = mode === "light" ? "./logo-light.png?v=2" : "./logo-dark.png?v=2";
+        el.href = mode === "light" ? "./logo-light.png?v=3" : "./logo-dark.png?v=3";
       });
       if (triggerNative && window.AndroidIconSwitcher && window.AndroidIconSwitcher.setIcon) {
         window.AndroidIconSwitcher.setIcon(mode);
