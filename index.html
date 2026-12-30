@@ -219,6 +219,7 @@ document.head.appendChild(sTag);
 var pendingFiles = [];
 var currentSessionId = null;
 var isSending = false;
+var lastGreetingIdx = -1;
 var sessions = [];
 try {
   var saved = JSON.parse(localStorage.getItem("goat_ai_sessions"));
@@ -325,9 +326,27 @@ function updateGreeting() {
   var pref = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
   var rawName = pref || (u && u.name ? u.name.split(" ")[0] : "");
   var name = formatDisplayName(rawName);
-  document.getElementById("welcomeGreeting").textContent = name
-    ? "Hello " + name + ", what can I help you with today?"
-    : "What can I help you with today?";
+  var el = document.getElementById("welcomeGreeting");
+  var lines = name
+    ? [
+        "Hello " + name + ", what can I help you with today?",
+        "Hey " + name + "! What's on your mind?",
+        "Welcome back, " + name + " — ready when you are.",
+        "Good to see you, " + name + "! How can I help?",
+        "Hi " + name + ", what are we working on today?"
+      ]
+    : [
+        "What can I help you with today?",
+        "Ask anything or upload a file to get started.",
+        "Ready whenever you are — what's on your mind?",
+        "How can GOAT AI help you right now?"
+      ];
+  var idx = Math.floor(Math.random() * lines.length);
+  if (lines.length > 1 && idx === lastGreetingIdx) {
+    idx = (idx + 1) % lines.length;
+  }
+  lastGreetingIdx = idx;
+  el.textContent = lines[idx];
 }
 
 function saveSessions() {
