@@ -28,6 +28,7 @@
     .chat-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
     .chat-item:hover, .chat-item.active { background: #e8e8ed; color: #000; font-weight: 500; }
     .del-chat-btn { background: none; border: none; color: #8e8e93; font-size: 12px; cursor: pointer; opacity: 0.7; padding: 2px 4px; border-radius: 4px; }
+    .chat-item:hover .del-chat-btn { opacity: 1; }
     .del-chat-btn:hover { color: #ff3b30; opacity: 1; }
     .sidebar-footer { border-top: 1px solid #e5e5ea; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .settings-btn { width: 100%; background: transparent; border: none; color: #1d1d1f; padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; }
@@ -818,4 +819,15 @@
       document.getElementById("autoUpdatePromptModal").classList.remove("open");
     };
     document.getElementById("dismissAutoUpdateBtn").onclick = () => {
-      
+      document.getElementById("autoUpdatePromptModal").classList.remove("open");
+    };
+    document.getElementById("autoUpdateToggle").onclick = () => {
+      const next = localStorage.getItem("goat_ai_auto_update") !== "true";
+      localStorage.setItem("goat_ai_auto_update", next ? "true" : "false");
+      updateAutoUpdateUI();
+      if (next) checkAndInstallAPKUpdate(true);
+    };
+    document.getElementById("checkUpdateNowBtn").onclick = () => checkAndInstallAPKUpdate(true);
+
+    document.getElementById("toggleBtn").onclick = () => {
+      const sb = document
