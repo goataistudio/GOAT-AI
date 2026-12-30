@@ -230,7 +230,6 @@
     </div>
   </div>
 
-  <!-- GOAT Live Voice & Screen Share Overlay -->
   <div class="live-overlay" id="liveOverlay">
     <div class="live-top">
       <div class="live-badge"><span class="live-dot"></span><span>GOAT Live</span></div>
@@ -253,7 +252,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -318,7 +316,6 @@
     </div>
   </div>
 
-  <!-- Preferred Name Pop-Up After Sign-In -->
   <div class="modal-backdrop" id="namePromptModal" style="z-index: 120;">
     <div class="modal">
       <div class="modal-header">
@@ -332,7 +329,6 @@
     </div>
   </div>
 
-  <!-- Auto-Update Prompt Modal (APK Only) -->
   <div class="modal-backdrop" id="autoUpdatePromptModal" style="z-index: 110;">
     <div class="modal">
       <div class="modal-header">
@@ -365,7 +361,10 @@
   let currentSessionId = null;
   let isSending = false;
   let sessions = [];
-  try { const s = JSON.parse(localStorage.getItem("goat_ai_sessions")); if (Array.isArray(s)) sessions = s; } catch (e) {}
+  try {
+    const s = JSON.parse(localStorage.getItem("goat_ai_sessions"));
+    if (Array.isArray(s)) sessions = s;
+  } catch (e) {}
 
   function isVerifiedAdmin() {
     try {
@@ -409,15 +408,15 @@
     if (!admin) {
       if (chosen === "light") return "light";
       const t = (text || "").toLowerCase();
-      const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail)\b/;
-      if ((attachments && attachments.length > 0) || t.length > 160 || complexKeywords.test(t)) return "balanced";
+      const kw = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail)\b/;
+      if ((attachments && attachments.length > 0) || t.length > 160 || kw.test(t)) return "balanced";
       return "light";
     }
     if (chosen === "light" || chosen === "pro") return chosen;
     const t = (text || "").toLowerCase();
-    const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail|why does|how does)\b/;
+    const kw = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail|why does|how does)\b/;
     if (attachments && attachments.length > 0) return "pro";
-    if (t.length > 140 || complexKeywords.test(t)) return "pro";
+    if (t.length > 140 || kw.test(t)) return "pro";
     return "light";
   }
 
@@ -494,47 +493,71 @@
     }));
     localStorage.setItem("goat_ai_sessions", JSON.stringify(safe));
   }
+
   function createNewSession() {
     const id = "chat_" + Date.now();
     sessions.unshift({ id: id, title: "New Chat", messages: [] });
-    currentSessionId = id; saveSessions(); renderSidebar(); renderChatWindow();
+    currentSessionId = id;
+    saveSessions();
+    renderSidebar();
+    renderChatWindow();
   }
+
   function getCurrentSession() {
     let s = sessions.find(x => x.id === currentSessionId);
     if (!s) { createNewSession(); s = sessions[0]; }
     return s;
   }
+
   function deleteSession(id, e) {
     e.stopPropagation();
     sessions = sessions.filter(x => x.id !== id);
     if (currentSessionId === id) currentSessionId = sessions.length ? sessions[0].id : null;
-    if (!sessions.length) createNewSession(); else { saveSessions(); renderSidebar(); renderChatWindow(); }
+    if (!sessions.length) createNewSession();
+    else { saveSessions(); renderSidebar(); renderChatWindow(); }
   }
+
   function renderSidebar() {
-    const list = document.getElementById("chatList"); list.innerHTML = "";
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
     sessions.forEach(s => {
       const item = document.createElement("div");
       item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
-      const span = document.createElement("span"); span.textContent = s.title;
-      const del = document.createElement("button"); del.className = "del-chat-btn"; del.textContent = "✕";
+      const span = document.createElement("span");
+      span.textContent = s.title;
+      const del = document.createElement("button");
+      del.className = "del-chat-btn";
+      del.textContent = "✕";
       del.onclick = (e) => deleteSession(s.id, e);
-      item.appendChild(span); item.appendChild(del);
+      item.appendChild(span);
+      item.appendChild(del);
       item.onclick = () => { currentSessionId = s.id; renderSidebar(); renderChatWindow(); };
       list.appendChild(item);
     });
   }
+
   function renderChatWindow() {
-    const chat = document.getElementById("chat"), welcome = document.getElementById("welcome"), s = getCurrentSession();
+    const chat = document.getElementById("chat");
+    const welcome = document.getElementById("welcome");
+    const s = getCurrentSession();
     chat.innerHTML = "";
-    if (!s.messages.length) { chat.style.display = "none"; welcome.style.display = "flex"; updateWelcomeGreeting(); return; }
-    welcome.style.display = "none"; chat.style.display = "flex";
+    if (!s.messages.length) {
+      chat.style.display = "none";
+      welcome.style.display = "flex";
+      updateWelcomeGreeting();
+      return;
+    }
+    welcome.style.display = "none";
+    chat.style.display = "flex";
     s.messages.forEach(m => appendMessageDOM(m.role, m.text, m.attachments || []));
   }
 
   function appendMessageDOM(role, text, attachments) {
     const chat = document.getElementById("chat");
-    document.getElementById("welcome").style.display = "none"; chat.style.display = "flex";
-    const div = document.createElement("div"); div.className = "msg " + role;
+    document.getElementById("welcome").style.display = "none";
+    chat.style.display = "flex";
+    const div = document.createElement("div");
+    div.className = "msg " + role;
 
     if (Array.isArray(attachments) && attachments.length > 0) {
       const grid = document.createElement("div");
@@ -562,7 +585,8 @@
       contentBox.textContent = text || "";
     }
     div.appendChild(contentBox);
-    chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
     return contentBox;
   }
 
@@ -570,11 +594,15 @@
     const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
   }
+
   function updateAccountUI(user) {
-    const outBox = document.getElementById("loggedOutSection"), inBox = document.getElementById("loggedInSection"), chip = document.getElementById("sidebarUserChip");
+    const outBox = document.getElementById("loggedOutSection");
+    const inBox = document.getElementById("loggedInSection");
+    const chip = document.getElementById("sidebarUserChip");
     const savedPref = localStorage.getItem("goat_ai_preferred_name") || "";
     if (user) {
-      outBox.style.display = "none"; inBox.style.display = "flex";
+      outBox.style.display = "none";
+      inBox.style.display = "flex";
       const activeName = savedPref.trim() || user.name;
       document.getElementById("modalAvatar").src = user.picture;
       document.getElementById("modalName").textContent = activeName;
@@ -584,7 +612,9 @@
       document.getElementById("sidebarAvatar").src = user.picture;
       document.getElementById("sidebarUserName").textContent = activeName;
     } else {
-      outBox.style.display = "block"; inBox.style.display = "none"; chip.style.display = "none";
+      outBox.style.display = "block";
+      inBox.style.display = "none";
+      chip.style.display = "none";
       document.getElementById("preLoginNameInput").value = savedPref;
     }
     syncAccessControls();
@@ -612,7 +642,8 @@
   document.getElementById("popupPreferredNameInput").onkeydown = (e) => { if (e.key === "Enter") savePopupName(); };
 
   function handleAuthResponse(res) {
-    const p = parseJwt(res.credential), user = { name: p.name, email: p.email, picture: p.picture };
+    const p = parseJwt(res.credential);
+    const user = { name: p.name, email: p.email, picture: p.picture };
     const preName = document.getElementById("preLoginNameInput").value.trim();
     localStorage.setItem("goat_ai_user", JSON.stringify(user));
     document.getElementById("settingsModal").classList.remove("open");
@@ -632,7 +663,9 @@
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.initialize({ client_id: AUTH_CLIENT_ID, callback: handleAuthResponse });
       google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
-    } else { setTimeout(initAuthBtn, 300); }
+    } else {
+      setTimeout(initAuthBtn, 300);
+    }
   }
 
   function isAndroidAPK() {
@@ -679,7 +712,6 @@
     if (!isAndroidAPK()) return;
     document.getElementById("apkUpdateCard").style.display = "flex";
     updateAutoUpdateUI();
-
     const setting = localStorage.getItem("goat_ai_auto_update");
     if (setting === null) {
       document.getElementById("autoUpdatePromptModal").classList.add("open");
@@ -691,7 +723,13 @@
   window.onload = () => {
     const savedUser = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
     updateAccountUI(savedUser);
-    if (sessions.length) { currentSessionId = sessions[0].id; renderSidebar(); renderChatWindow(); } else { createNewSession(); }
+    if (sessions.length) {
+      currentSessionId = sessions[0].id;
+      renderSidebar();
+      renderChatWindow();
+    } else {
+      createNewSession();
+    }
     initAuthBtn();
     initAPKUpdater();
 
@@ -752,7 +790,12 @@
     localStorage.removeItem("goat_ai_name_confirmed");
     updateAccountUI(null);
   };
-  document.getElementById("clearAllChatsBtn").onclick = () => { localStorage.removeItem("goat_ai_sessions"); sessions = []; createNewSession(); document.getElementById("settingsModal").classList.remove("open"); };
+  document.getElementById("clearAllChatsBtn").onclick = () => {
+    localStorage.removeItem("goat_ai_sessions");
+    sessions = [];
+    createNewSession();
+    document.getElementById("settingsModal").classList.remove("open");
+  };
   document.getElementById("plusBtn").onclick = () => document.getElementById("fileInput").click();
 
   function processSelectedFile(file) {
@@ -770,7 +813,8 @@
               else { w = Math.round(w * (maxDim / h)); h = maxDim; }
             }
             const canvas = document.createElement("canvas");
-            canvas.width = w; canvas.height = h;
+            canvas.width = w;
+            canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             resolve({ name: file.name, isImage: true, mime: "image/jpeg", dataUrl: canvas.toDataURL("image/jpeg", 0.8) });
           };
@@ -828,7 +872,4 @@
   }
 
   async function askGemini(session, attachments, latestText, isVoiceMode) {
-    const admin = isVerifiedAdmin();
-    const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
-    const nameInstruction = prefName ? (" The user's preferred name is " + prefName + "; address them by that name naturally when appropriate.") : "";
-    const creatorSecurityRule = admin ? (" CRITICAL IDENTITY VERIFICATION: The current user is verified via Google authentication as " + ADMIN_EMAIL + ", who is Jask
+    const admin =
