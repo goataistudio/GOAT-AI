@@ -39,14 +39,8 @@
   .user { background: #007aff; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; white-space: pre-wrap; }
   .ai { background: #f2f2f7; color: #1d1d1f; align-self: flex-start; border-bottom-left-radius: 4px; }
 
-  /* Thought For Header */
-  .thought-box { margin-bottom: 8px; border-radius: 12px; background: rgba(0,0,0,0.045); border: 1px solid rgba(0,0,0,0.06); overflow: hidden; }
-  .thought-btn { width: 100%; background: none; border: none; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: #6e6e73; cursor: pointer; text-align: left; }
-  .thought-btn:hover { color: #1d1d1f; }
-  .thought-arrow { font-size: 10px; transition: transform 0.15s; }
-  .thought-box.open .thought-arrow { transform: rotate(180deg); }
-  .thought-body { display: none; padding: 6px 10px 9px; font-size: 12.5px; line-height: 1.45; color: #6e6e73; border-top: 1px solid rgba(0,0,0,0.06); white-space: pre-wrap; }
-  .thought-box.open .thought-body { display: block; }
+  /* Minimal Thought For Line */
+  .thought-line { font-size: 12.5px; color: #8e8e93; margin-bottom: 6px; font-weight: 500; }
 
   .msg-media-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .msg img { max-width: 180px; max-height: 180px; border-radius: 10px; }
@@ -133,10 +127,7 @@
     .logo-light { display: none; }
     .logo-dark { display: block; }
     .ai { background: #1c1c1e; color: #f5f5f7; }
-    .thought-box { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
-    .thought-btn { color: #aeaeb2; }
-    .thought-btn:hover { color: #ffffff; }
-    .thought-body { color: #aeaeb2; border-top-color: rgba(255,255,255,0.08); }
+    .thought-line { color: #98989d; }
     input[type="text"], .name-input { color: #f5f5f7; }
     .modal { background: #1c1c1e; color: #f5f5f7; }
     .setting-card { background: #2c2c2e; }
@@ -405,53 +396,14 @@ function renderMd(text) {
   return html;
 }
 
-function parseThought(raw) {
-  var m = raw.match(/<thought>([\s\S]*?)<\/thought>/i);
-  if (m) {
-    return {
-      thought: m[1].trim(),
-      answer: raw.replace(m[0], "").trim()
-    };
-  }
-  return { thought: "", answer: raw.trim() };
-}
-
-function addThoughtHeader(bubble, thoughtText, secLabel) {
-  if (!secLabel && !thoughtText) return;
-  var old = bubble.querySelector(".thought-box");
+function setThoughtLabel(bubble, secLabel) {
+  if (!secLabel) return;
+  var old = bubble.querySelector(".thought-line");
   if (old) old.remove();
-
-  var box = document.createElement("div");
-  box.className = "thought-box";
-
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "thought-btn";
-
-  var left = document.createElement("span");
-  left.textContent = "✦ Thought for " + secLabel;
-  btn.appendChild(left);
-
-  if (thoughtText) {
-    var arr = document.createElement("span");
-    arr.className = "thought-arrow";
-    arr.textContent = "▼";
-    btn.appendChild(arr);
-
-    var body = document.createElement("div");
-    body.className = "thought-body";
-    body.textContent = thoughtText;
-    btn.onclick = function() {
-      box.classList.toggle("open");
-    };
-    box.appendChild(btn);
-    box.appendChild(body);
-  } else {
-    btn.style.cursor = "default";
-    box.appendChild(btn);
-  }
-
-  bubble.insertBefore(box, bubble.firstChild);
+  var line = document.createElement("div");
+  line.className = "thought-line";
+  line.textContent = "Thought for " + secLabel;
+  bubble.insertBefore(line, bubble.firstChild);
 }
 
 function formatDisplayName(raw) {
@@ -502,7 +454,6 @@ function saveSessions() {
         return {
           role: m.role,
           text: m.text,
-          thought: m.thought || "",
           thoughtTime: m.thoughtTime || ""
         };
       })
@@ -576,25 +527,19 @@ function renderChat() {
   welcome.style.display = "none";
   chat.style.display = "flex";
   s.messages.forEach(function(m) {
-    appendMsg(
-      m.role,
-      m.text,
-      m.attachments || [],
-      m.thought || "",
-      m.thoughtTime || ""
-    );
+    appendMsg(m.role, m.text, m.attachments || [], m.thoughtTime || "");
   });
 }
 
-function appendMsg(role, text, files, thoughtText, thoughtTime) {
+function appendMsg(role, text, files, thoughtTime) {
   var chat = document.getElementById("chat");
   document.getElementById("welcome").style.display = "none";
   chat.style.display = "flex";
   var div = document.createElement("div");
   div.className = "msg " + role;
 
-  if (role === "ai" && (thoughtTime || thoughtText)) {
-    addThoughtHeader(div, thoughtText, thoughtTime || "1.0s");
+  if (role === "ai" && thoughtTime) {
+    setThoughtLabel(div, thoughtTime);
   }
 
   if (Array.isArray(files) && files.length) {
@@ -773,11 +718,7 @@ async function askGemini(session, files, text) {
   var modeRule = mode === "pro"
     ? " Provide thorough, detailed reasoning."
     : " Be concise and helpful.";
-  var thoughtRule =
-    " Before your final answer, write a brief 2 to 3 sentence summary" +
-    " of your reasoning inside <thought>...</thought> tags, then write" +
-    " your final response outside the tags.";
-  var sys = "You are GOAT AI. " + idRule + modeRule + thoughtRule;
+  var sys = "You are GOAT AI. " + idRule + modeRule;
 
   var recent = session.messages.slice(-10);
   var contents = recent.map(function(m, idx) {
@@ -832,26 +773,24 @@ async function handleSend() {
   session.messages.push({ role: "user", text: text, attachments: files });
   saveSessions();
   renderSidebar();
-  appendMsg("user", text, files, "", "");
+  appendMsg("user", text, files, "");
   inp.value = "";
   pendingFiles = [];
   renderChips();
 
   var startTime = performance.now();
-  var msgObj = appendMsg("ai", "Thinking...", [], "", "");
+  var msgObj = appendMsg("ai", "Thinking...", [], "");
   try {
-    var rawReply = await askGemini(session, files, text);
+    var reply = await askGemini(session, files, text);
     var sec = Math.max(0.2, (performance.now() - startTime) / 1000);
     var secLabel = sec.toFixed(1) + "s";
-    var parsed = parseThought(rawReply);
 
-    addThoughtHeader(msgObj.div, parsed.thought, secLabel);
-    msgObj.box.innerHTML = renderMd(parsed.answer);
+    setThoughtLabel(msgObj.div, secLabel);
+    msgObj.box.innerHTML = renderMd(reply);
 
     session.messages.push({
       role: "ai",
-      text: parsed.answer,
-      thought: parsed.thought,
+      text: reply,
       thoughtTime: secLabel
     });
     saveSessions();
