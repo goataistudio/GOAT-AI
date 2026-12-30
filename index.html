@@ -810,4 +810,24 @@
       });
     }
 
-    
+    document.getElementById("fileInput").onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const processed = await processSelectedFile(file);
+        pendingFiles.push(processed);
+      }
+      document.getElementById("fileInput").value = "";
+      renderFileChips();
+    };
+
+    function clearFiles() {
+      pendingFiles = [];
+      document.getElementById("fileInput").value = "";
+      renderFileChips();
+    }
+
+    async function askGemini(session, attachments, latestText, isVoiceMode) {
+      const admin = isVerifiedAdmin();
+      const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
+      const nameInstruction = prefName ? " The user's preferred name is " +
