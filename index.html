@@ -27,6 +27,7 @@
     .settings-btn:hover { background: #e8e8ed; }
     .user-chip { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12px; color: #6e6e73; }
     .user-chip img { width: 22px; height: 22px; border-radius: 50%; }
+    .admin-pill { background: #007aff; color: #ffffff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
     .main { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; min-width: 0; }
     .topbar { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f2; }
     .topbar-left { display: flex; align-items: center; gap: 10px; }
@@ -114,7 +115,7 @@
     .profile-row { display: flex; align-items: center; gap: 10px; }
     .profile-row img { width: 40px; height: 40px; border-radius: 50%; }
     .profile-info { flex: 1; overflow: hidden; }
-    .profile-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
     .profile-email { font-size: 12px; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-row { display: flex; gap: 8px; align-items: center; }
     .name-input { flex: 1; background: #ffffff; border: 1px solid #d1d1d6; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #1d1d1f; outline: none; }
@@ -195,7 +196,7 @@
         <select class="mode-select" id="goatModeSelect" title="Select GOAT AI Mode">
           <option value="light">Light</option>
           <option value="auto" selected>Auto</option>
-          <option value="pro">Pro</option>
+          <option value="pro" id="proOption">Pro</option>
         </select>
       </div>
     </div>
@@ -271,7 +272,7 @@
           <div class="profile-row">
             <img id="modalAvatar" src="" alt="" />
             <div class="profile-info">
-              <div class="profile-name" id="modalName"></div>
+              <div class="profile-name"><span id="modalName"></span><span class="admin-pill" id="adminBadge" style="display: none;">Admin</span></div>
               <div class="profile-email" id="modalEmail"></div>
             </div>
           </div>
@@ -326,7 +327,7 @@
       <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #8e8e93;">
         What preferred name should GOAT AI call you?
       </p>
-      <input type="text" class="name-input" id="popupPreferredNameInput" placeholder="Enter your preferred name (e.g. Keerat)..." style="width: 100%;" />
+      <input type="text" class="name-input" id="popupPreferredNameInput" placeholder="Enter your preferred name..." style="width: 100%;" />
       <button class="primary-btn" id="confirmPopupNameBtn" style="width: 100%; padding: 11px;">Continue</button>
     </div>
   </div>
@@ -352,6 +353,7 @@
     const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
     const AUTH_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
     const RELEASES_API = "https://api." + "github.com" + "/repos/goataistudio/GOAT-AI/releases/latest";
+    const ADMIN_EMAIL = ("keeratsingh783" + "@gmail.com").toLowerCase();
 
     const authScript = document.createElement("script");
     authScript.src = "https://accounts." + "google.com" + "/gsi/client";
@@ -365,12 +367,52 @@
     let sessions = [];
     try { const s = JSON.parse(localStorage.getItem("goat_ai_sessions")); if (Array.isArray(s)) sessions = s; } catch (e) {}
 
+    function isVerifiedAdmin() {
+      try {
+        const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+        return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+      } catch (e) {
+        return false;
+      }
+    }
+
     const modeSelect = document.getElementById("goatModeSelect");
+    const proOption = document.getElementById("proOption");
+
+    function syncAccessControls() {
+      const admin = isVerifiedAdmin();
+      const adminBadge = document.getElementById("adminBadge");
+      if (adminBadge) adminBadge.style.display = admin ? "inline-block" : "none";
+      if (proOption) {
+        proOption.disabled = !admin;
+        proOption.textContent = admin ? "Pro" : "Pro (Admin Only)";
+      }
+      if (!admin && modeSelect.value === "pro") {
+        modeSelect.value = "auto";
+        localStorage.setItem("goat_ai_mode", "auto");
+      }
+    }
+
     modeSelect.value = localStorage.getItem("goat_ai_mode") || "auto";
-    modeSelect.onchange = () => localStorage.setItem("goat_ai_mode", modeSelect.value);
+    modeSelect.onchange = () => {
+      if (!isVerifiedAdmin() && modeSelect.value === "pro") {
+        modeSelect.value = "auto";
+        alert("Pro mode is restricted to the GOAT AI Admin account (" + ADMIN_EMAIL + ").");
+        return;
+      }
+      localStorage.setItem("goat_ai_mode", modeSelect.value);
+    };
 
     function resolveEffectiveMode(text, attachments) {
+      const admin = isVerifiedAdmin();
       const chosen = modeSelect.value;
+      if (!admin) {
+        if (chosen === "light") return "light";
+        const t = (text || "").toLowerCase();
+        const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail)\b/;
+        if ((attachments && attachments.length > 0) || t.length > 160 || complexKeywords.test(t)) return "balanced";
+        return "light";
+      }
       if (chosen === "light" || chosen === "pro") return chosen;
       const t = (text || "").toLowerCase();
       const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail|why does|how does)\b/;
@@ -545,6 +587,7 @@
         outBox.style.display = "block"; inBox.style.display = "none"; chip.style.display = "none";
         document.getElementById("preLoginNameInput").value = savedPref;
       }
+      syncAccessControls();
       updateWelcomeGreeting();
     }
 
@@ -767,51 +810,4 @@
       });
     }
 
-    document.getElementById("fileInput").onchange = async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      for (const file of files) {
-        const processed = await processSelectedFile(file);
-        pendingFiles.push(processed);
-      }
-      document.getElementById("fileInput").value = "";
-      renderFileChips();
-    };
-
-    function clearFiles() {
-      pendingFiles = [];
-      document.getElementById("fileInput").value = "";
-      renderFileChips();
-    }
-
-    async function askGemini(session, attachments, latestText, isVoiceMode) {
-      const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
-      const nameInstruction = prefName ? " The user's preferred name is " + prefName + "; address them by that name naturally when appropriate." : "";
-      const effectiveMode = resolveEffectiveMode(latestText, attachments);
-      const modeInstruction = effectiveMode === "pro"
-        ? " Provide thorough, step-by-step, expert-level reasoning and complete explanations."
-        : " Be concise, direct, and fast.";
-      const voiceRule = isVoiceMode
-        ? " You are in live voice conversation mode. Keep your answer natural, conversational, and concise (2 to 3 short sentences max) with no markdown symbols, asterisks, or bullet points so it sounds great spoken aloud."
-        : "";
-
-      const recent = session.messages.slice(-12);
-      const contents = recent.map((m, idx) => {
-        const isLast = idx === recent.length - 1;
-        const parts = [];
-        if (m.text) parts.push({ text: m.text });
-        if (isLast && Array.isArray(attachments) && attachments.length > 0) {
-          attachments.forEach(att => {
-            if (att.dataUrl && att.mime) {
-              parts.push({ inline_data: { mime_type: att.mime, data: att.dataUrl.split(",")[1] } });
-            }
-          });
-        }
-        return { role: m.role === "user" ? "user" : "model", parts: parts };
-      });
-      const res = await fetch(PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: "You are GOAT AI. Follow these exact rules: 1) If someone asks 'who made you', 'who created you', or 'who built you', answer: 'GOAT'. 2) If someone asks 'who made GOAT', 'who created GOAT', or 'who built GOAT', answer: 'Jaskeerat Singh'. Never mention Google or any other AI company
+    
