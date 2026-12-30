@@ -309,10 +309,22 @@ function renderMd(text) {
   return html;
 }
 
+function formatDisplayName(raw) {
+  if (!raw) return "";
+  return raw
+    .trim()
+    .split(/\s+/)
+    .map(function(w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    })
+    .join(" ");
+}
+
 function updateGreeting() {
   var u = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
   var pref = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
-  var name = pref || (u && u.name ? u.name.split(" ")[0] : "");
+  var rawName = pref || (u && u.name ? u.name.split(" ")[0] : "");
+  var name = formatDisplayName(rawName);
   document.getElementById("welcomeGreeting").textContent = name
     ? "Hello " + name + ", what can I help you with today?"
     : "What can I help you with today?";
@@ -449,7 +461,7 @@ function updateAccountUI(user) {
   if (user) {
     outBox.style.display = "none";
     inBox.style.display = "flex";
-    var name = pref.trim() || user.name;
+    var name = formatDisplayName(pref.trim() || user.name);
     document.getElementById("modalAvatar").src = user.picture;
     document.getElementById("modalName").textContent = name;
     document.getElementById("modalEmail").textContent = user.email;
