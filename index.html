@@ -785,4 +785,18 @@
 
     document.getElementById("fileInput").onchange = async (e) => {
       const file = e.target.files.item(0); if (!file) return;
-      selectedFile = file; selectedImageData = null; selected
+      selectedFile = file; selectedImageData = null; selectedMimeType = file.type;
+      document.getElementById("fileName").textContent = "📎 " + file.name;
+      document.getElementById("filePreview").style.display = "flex";
+      if (file.type.startsWith("image/")) {
+        const compressed = await compressImageFile(file);
+        selectedImageData = compressed.dataUrl;
+        selectedMimeType = compressed.mime;
+      }
+    };
+    function clearFile() { selectedFile = null; selectedImageData = null; selectedMimeType = null; document.getElementById("fileInput").value = ""; document.getElementById("filePreview").style.display = "none"; }
+    document.getElementById("clearFileBtn").onclick = clearFile;
+
+    async function askGemini(session, imageData, mimeType, isVoiceMode) {
+      const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
+      const nameInstruction = prefName ? " The user's preferred name is "
