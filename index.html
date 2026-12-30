@@ -12,7 +12,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #ffffff; color: #1d1d1f; display: flex; height: 100dvh; overflow: hidden; }
 
-    /* Sidebar Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 80; }
     .drawer-backdrop.open { display: block; }
     .sidebar { width: 260px; background: #f6f6f8; border-right: 1px solid #e5e5ea; display: flex; flex-direction: column; padding: 16px 14px; gap: 10px; transition: transform 0.22s ease, width 0.2s ease, padding 0.2s ease; flex-shrink: 0; z-index: 90; }
@@ -37,7 +36,6 @@
     .user-chip img { width: 24px; height: 24px; border-radius: 50%; }
     .admin-pill { background: #007aff; color: #ffffff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
 
-    /* Main Screen */
     .main { flex: 1; display: flex; flex-direction: column; background: #ffffff; position: relative; min-width: 0; }
     .topbar { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: relative; }
     .sidebar-toggle { background: none; border: none; color: #1d1d1f; font-size: 19px; cursor: pointer; padding: 6px 8px; border-radius: 10px; line-height: 1; }
@@ -47,15 +45,16 @@
     .profile-avatar-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #e5e5ea; background: #f2f2f7; color: #1d1d1f; padding: 0; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
     .profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Centered Home Layout */
     .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px 24px; overflow-y: auto; }
-    .welcome-hello { margin: 0 0 22px; font-size: 28px; font-weight: 600; letter-spacing: -0.5px; color: #1d1d1f; }
+    .logo-crop { width: 84px; height: 84px; border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.09); flex-shrink: 0; }
+    .welcome-logo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.38); }
+    .logo-dark { display: none; }
+    .welcome-hello { margin: 0 0 20px; font-size: 26px; font-weight: 600; letter-spacing: -0.4px; color: #1d1d1f; }
     .welcome-hello .hello-name { color: #007aff; }
     .prompt-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 340px; }
     .stack-pill { width: 100%; background: #f2f2f7; border: none; color: #3a3a3c; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.15s, transform 0.12s; }
     .stack-pill:hover { background: #e5e5ea; transform: translateY(-1px); }
 
-    /* Chat Area */
     .chat { flex: 1; padding: 14px 18px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
     .msg { max-width: 82%; padding: 11px 15px; border-radius: 18px; line-height: 1.5; font-size: 14px; word-wrap: break-word; }
     .user { background: #007aff; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; white-space: pre-wrap; }
@@ -80,7 +79,6 @@
     .code-head { padding: 6px 12px; background: #2c2c32; font-size: 11px; color: #aeaeb2; font-weight: 600; text-transform: uppercase; }
     .code-wrap pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.45; }
 
-    /* Two-Row Mobile Composer Card */
     .composer-wrap { padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 8px; max-width: 720px; width: 100%; margin: 0 auto; }
     .file-preview-list { display: none; flex-wrap: wrap; align-items: center; gap: 6px; }
     .file-chip { display: inline-flex; align-items: center; gap: 6px; background: #f2f2f7; border: 1px solid #e5e5ea; padding: 5px 10px; border-radius: 12px; font-size: 12px; color: #1d1d1f; }
@@ -95,14 +93,30 @@
     .tool-icon-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #3a3a3c; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     .tool-icon-btn:hover { background: rgba(0,0,0,0.06); }
     .tool-icon-btn.recording { background: #ff3b30; color: #ffffff; animation: orbPulse 1s infinite; }
-    .mode-pill-select { background: #ffffff; border: 1px solid #dcdce0; color: #1d1d1f; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 14px; cursor: pointer; outline: none; }
+
+    .mode-dropdown { position: relative; display: inline-block; }
+    .mode-trigger { background: #ffffff; border: 1px solid #dcdce0; color: #1d1d1f; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .mode-trigger:hover { background: #ebebef; }
+    .mode-chevron { font-size: 9px; color: #6e6e73; transition: transform 0.15s ease; }
+    .mode-dropdown.open .mode-chevron { transform: rotate(180deg); }
+    .mode-menu { display: none; position: absolute; bottom: calc(100% + 8px); right: 0; width: 256px; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 16px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); z-index: 95; flex-direction: column; gap: 3px; text-align: left; }
+    .mode-dropdown.open .mode-menu { display: flex; }
+    .mode-item { background: transparent; border: none; text-align: left; padding: 9px 11px; border-radius: 11px; cursor: pointer; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; color: #1d1d1f; width: 100%; }
+    .mode-item:hover { background: #f2f2f7; }
+    .mode-item.disabled { opacity: 0.55; }
+    .mode-item-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .mode-item-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .mode-item-desc { font-size: 11.5px; color: #6e6e73; line-height: 1.35; }
+    .mode-lock-tag { font-size: 10px; font-weight: 700; background: #e5e5ea; color: #6e6e73; padding: 1px 6px; border-radius: 6px; }
+    .mode-check { font-size: 13px; font-weight: 700; color: #007aff; opacity: 0; margin-top: 2px; }
+    .mode-item.active .mode-check { opacity: 1; }
+
     .live-pill-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #e8e8ed; color: #1d1d1f; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .live-pill-btn:hover { background: #dcdce2; }
     .send-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #007aff; color: #ffffff; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .send-btn:hover { background: #0062cc; }
     .send-btn:disabled { opacity: 0.5; cursor: default; }
 
-    /* GOAT Live Voice & Screen Share Overlay */
     .live-overlay { display: none; position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, #16213e 0%, #090a0f 85%); color: #ffffff; z-index: 200; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 20px 36px; }
     .live-overlay.open { display: flex; }
     .live-top { width: 100%; max-width: 540px; display: flex; align-items: center; justify-content: space-between; }
@@ -129,7 +143,6 @@
     .live-end-btn { width: 58px; height: 58px; border-radius: 50%; border: none; background: #ff3b30; color: #ffffff; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(255,59,48,0.4); }
     .live-end-btn:hover { background: #d70015; }
 
-    /* Modals */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #ffffff; color: #1d1d1f; width: 100%; max-width: 380px; border-radius: 20px; padding: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 16px; max-height: 90vh; overflow-y: auto; }
@@ -177,6 +190,9 @@
       .sidebar-toggle { color: #f5f5f7; }
       .sidebar-toggle:hover { background: #2c2c2e; }
       .app-title, .welcome-hello { color: #f5f5f7; }
+      .logo-crop { box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+      .logo-light { display: none; }
+      .logo-dark { display: block; }
       .profile-avatar-btn { background: #1c1c1e; border-color: #2c2c2e; color: #f5f5f7; }
       .stack-pill { background: #1c1c1e; color: #e5e5ea; }
       .stack-pill:hover { background: #2c2c2e; }
@@ -191,7 +207,13 @@
       .composer-top input[type="text"] { color: #f5f5f7; }
       .tool-icon-btn { color: #aeaeb2; }
       .tool-icon-btn:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
-      .mode-pill-select { background: #2c2c2e; border-color: #3a3a3c; color: #f5f5f7; }
+      .mode-trigger { background: #2c2c2e; border-color: #3a3a3c; color: #f5f5f7; }
+      .mode-trigger:hover { background: #3a3a3c; }
+      .mode-menu { background: #1c1c1e; border-color: #2c2c2e; box-shadow: 0 14px 36px rgba(0,0,0,0.6); }
+      .mode-item { color: #f5f5f7; }
+      .mode-item:hover { background: #2c2c2e; }
+      .mode-item-desc { color: #98989d; }
+      .mode-lock-tag { background: #2c2c2e; color: #98989d; }
       .live-pill-btn { background: #2c2c2e; color: #f5f5f7; }
       .modal { background: #1c1c1e; color: #f5f5f7; }
       .setting-card { background: #2c2c2e; }
@@ -231,6 +253,10 @@
     </div>
 
     <div class="welcome" id="welcome">
+      <div class="logo-crop">
+        <img src="./logo-light.png?v=3" alt="GOAT AI Logo" class="welcome-logo logo-light" />
+        <img src="./logo-dark.png?v=3" alt="GOAT AI Logo" class="welcome-logo logo-dark" />
+      </div>
       <h1 class="welcome-hello" id="welcomeGreeting">Hello</h1>
       <div class="prompt-stack">
         <button class="stack-pill" data-prompt="Write clean, working code for ">Write clean code for a project</button>
@@ -253,11 +279,35 @@
             <button class="tool-icon-btn" id="plusBtn" title="Attach multiple files">+</button>
           </div>
           <div class="composer-right">
-            <select class="mode-pill-select" id="goatModeSelect" title="Select GOAT AI Mode">
-              <option value="light">Light</option>
-              <option value="auto" selected>Auto</option>
-              <option value="pro" id="proOption">Pro</option>
-            </select>
+            <div class="mode-dropdown" id="modeDropdown">
+              <button type="button" class="mode-trigger" id="modeTrigger">
+                <span id="modeLabel">Auto</span>
+                <span class="mode-chevron">▼</span>
+              </button>
+              <div class="mode-menu" id="modeMenu">
+                <button type="button" class="mode-item" data-mode="light">
+                  <div class="mode-item-info">
+                    <span class="mode-item-title">Light</span>
+                    <span class="mode-item-desc">Fast, quick answers for everyday questions</span>
+                  </div>
+                  <span class="mode-check">✓</span>
+                </button>
+                <button type="button" class="mode-item active" data-mode="auto">
+                  <div class="mode-item-info">
+                    <span class="mode-item-title">Auto</span>
+                    <span class="mode-item-desc">Automatically picks the best mode for your prompt</span>
+                  </div>
+                  <span class="mode-check">✓</span>
+                </button>
+                <button type="button" class="mode-item" data-mode="pro" id="proModeItem">
+                  <div class="mode-item-info">
+                    <span class="mode-item-title">Pro <span class="mode-lock-tag" id="proLockTag">Admin</span></span>
+                    <span class="mode-item-desc">Made for heavy tasks, coding, and deep reasoning</span>
+                  </div>
+                  <span class="mode-check">✓</span>
+                </button>
+              </div>
+            </div>
             <button class="tool-icon-btn" id="dictateBtn" title="Voice Input">🎤</button>
             <button class="live-pill-btn" id="openLiveBtn" title="GOAT Live Voice & Screen Share">🎙️</button>
             <button class="send-btn" id="sendBtn" title="Send">↑</button>
@@ -387,447 +437,333 @@
   </div>
 
 <script>
-    const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
-    const AUTH_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
-    const RELEASES_API = "https://api." + "github.com" + "/repos/goataistudio/GOAT-AI/releases/latest";
-    const ADMIN_EMAIL = ("keeratsingh783" + "@gmail.com").toLowerCase();
+  const PROXY_URL = "https://goat-ai-proxy." + "keeratsingh783" + ".workers.dev";
+  const AUTH_CLIENT_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48" + ".apps.googleusercontent.com";
+  const RELEASES_API = "https://api." + "github.com" + "/repos/goataistudio/GOAT-AI/releases/latest";
+  const ADMIN_EMAIL = ("keeratsingh783" + "@gmail.com").toLowerCase();
 
-    const authScript = document.createElement("script");
-    authScript.src = "https://accounts." + "google.com" + "/gsi/client";
-    authScript.async = true;
-    authScript.defer = true;
-    document.head.appendChild(authScript);
+  const authScript = document.createElement("script");
+  authScript.src = "https://accounts." + "google.com" + "/gsi/client";
+  authScript.async = true;
+  authScript.defer = true;
+  document.head.appendChild(authScript);
 
-    let pendingFiles = [];
-    let currentSessionId = null;
-    let isSending = false;
-    let sessions = [];
-    try { const s = JSON.parse(localStorage.getItem("goat_ai_sessions")); if (Array.isArray(s)) sessions = s; } catch (e) {}
+  let pendingFiles = [];
+  let currentSessionId = null;
+  let isSending = false;
+  let selectedMode = localStorage.getItem("goat_ai_mode") || "auto";
+  let sessions = [];
+  try {
+    const s = JSON.parse(localStorage.getItem("goat_ai_sessions"));
+    if (Array.isArray(s)) sessions = s;
+  } catch (e) {}
 
-    function isVerifiedAdmin() {
-      try {
-        const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-        return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
-      } catch (e) {
-        return false;
-      }
+  function isVerifiedAdmin() {
+    try {
+      const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+      return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+    } catch (e) {
+      return false;
     }
+  }
 
-    const modeSelect = document.getElementById("goatModeSelect");
-    const proOption = document.getElementById("proOption");
+  const modeDropdown = document.getElementById("modeDropdown");
+  const modeTrigger = document.getElementById("modeTrigger");
+  const modeLabel = document.getElementById("modeLabel");
+  const proModeItem = document.getElementById("proModeItem");
+  const proLockTag = document.getElementById("proLockTag");
+  const modeNames = { light: "Light", auto: "Auto", pro: "Pro" };
 
-    function syncAccessControls() {
-      const admin = isVerifiedAdmin();
-      const adminBadge = document.getElementById("adminBadge");
-      if (adminBadge) adminBadge.style.display = admin ? "inline-block" : "none";
-      if (proOption) {
-        proOption.disabled = !admin;
-        proOption.textContent = admin ? "Pro" : "Pro (Admin)";
-      }
-      if (!admin && modeSelect.value === "pro") {
-        modeSelect.value = "auto";
-        localStorage.setItem("goat_ai_mode", "auto");
-      }
+  function setMode(mode) {
+    if (!modeNames[mode]) mode = "auto";
+    if (mode === "pro" && !isVerifiedAdmin()) {
+      modeDropdown.classList.remove("open");
+      alert("Pro mode is restricted to the GOAT AI Admin account (" + ADMIN_EMAIL + ").");
+      return;
     }
+    selectedMode = mode;
+    localStorage.setItem("goat_ai_mode", mode);
+    modeLabel.textContent = modeNames[mode];
+    document.querySelectorAll(".mode-item").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+    });
+    modeDropdown.classList.remove("open");
+  }
 
-    modeSelect.value = localStorage.getItem("goat_ai_mode") || "auto";
-    modeSelect.onchange = () => {
-      if (!isVerifiedAdmin() && modeSelect.value === "pro") {
-        modeSelect.value = "auto";
-        alert("Pro mode is restricted to the GOAT AI Admin account (" + ADMIN_EMAIL + ").");
-        return;
-      }
-      localStorage.setItem("goat_ai_mode", modeSelect.value);
+  function syncAccessControls() {
+    const admin = isVerifiedAdmin();
+    const adminBadge = document.getElementById("adminBadge");
+    if (adminBadge) adminBadge.style.display = admin ? "inline-block" : "none";
+    if (proModeItem) proModeItem.classList.toggle("disabled", !admin);
+    if (proLockTag) proLockTag.style.display = admin ? "none" : "inline-block";
+    if (!admin && selectedMode === "pro") {
+      setMode("auto");
+    } else {
+      setMode(selectedMode);
+    }
+  }
+
+  modeTrigger.onclick = (e) => {
+    e.stopPropagation();
+    modeDropdown.classList.toggle("open");
+  };
+  document.querySelectorAll(".mode-item").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      setMode(btn.getAttribute("data-mode"));
     };
+  });
+  document.addEventListener("click", () => modeDropdown.classList.remove("open"));
 
-    function resolveEffectiveMode(text, attachments) {
-      const admin = isVerifiedAdmin();
-      const chosen = modeSelect.value;
-      if (!admin) {
-        if (chosen === "light") return "light";
-        const t = (text || "").toLowerCase();
-        const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail)\b/;
-        if ((attachments && attachments.length > 0) || t.length > 160 || complexKeywords.test(t)) return "balanced";
-        return "light";
-      }
-      if (chosen === "light" || chosen === "pro") return chosen;
+  function resolveEffectiveMode(text, attachments) {
+    const admin = isVerifiedAdmin();
+    const chosen = selectedMode;
+    if (!admin) {
+      if (chosen === "light") return "light";
       const t = (text || "").toLowerCase();
-      const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail|why does|how does)\b/;
-      if (attachments && attachments.length > 0) return "pro";
-      if (t.length > 140 || complexKeywords.test(t)) return "pro";
+      const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail)\b/;
+      if ((attachments && attachments.length > 0) || t.length > 160 || complexKeywords.test(t)) return "balanced";
       return "light";
     }
+    if (chosen === "light" || chosen === "pro") return chosen;
+    const t = (text || "").toLowerCase();
+    const complexKeywords = /\b(code|debug|function|script|algorithm|math|proof|solve|equation|analyze|compare|architecture|essay|strategy|step by step|explain in detail|why does|how does)\b/;
+    if (attachments && attachments.length > 0) return "pro";
+    if (t.length > 140 || complexKeywords.test(t)) return "pro";
+    return "light";
+  }
 
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
 
-    function renderFormattedMarkdown(text) {
-      const codeBlocks = [];
-      let processed = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-        const idx = codeBlocks.length;
-        const cleanCode = code.replace(/\n$/, "");
-        codeBlocks.push('<div class="code-wrap"><div class="code-head">' + escapeHtml(lang || "code") + '</div><pre><code>' + escapeHtml(cleanCode) + '</code></pre></div>');
-        return "___CODEBLOCK_" + idx + "___";
-      });
-
-      processed = escapeHtml(processed);
-      processed = processed.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
-      processed = processed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      processed = processed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-
-      const lines = processed.split("\n");
-      let html = "", inList = false;
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-          if (!inList) { html += "<ul>"; inList = true; }
-          html += "<li>" + trimmed.slice(2) + "</li>";
-        } else {
-          if (inList) { html += "</ul>"; inList = false; }
-          if (trimmed.startsWith("### ")) html += "<p><strong>" + trimmed.slice(4) + "</strong></p>";
-          else if (trimmed.startsWith("## ")) html += "<p><strong>" + trimmed.slice(3) + "</strong></p>";
-          else if (trimmed.startsWith("# ")) html += "<p><strong>" + trimmed.slice(2) + "</strong></p>";
-          else if (trimmed === "") html += "";
-          else html += "<p>" + line + "</p>";
-        }
-      }
-      if (inList) html += "</ul>";
-
-      codeBlocks.forEach((block, idx) => {
-        html = html.replace("<p>___CODEBLOCK_" + idx + "___</p>", block).replace("___CODEBLOCK_" + idx + "___", block);
-      });
-      return html;
-    }
-
-    function parseThoughtAndAnswer(raw) {
-      const m = raw.match(/<thought>([\s\S]*?)<\/thought>/i);
-      if (m) {
-        const thought = m[1].trim();
-        const answer = raw.replace(m[0], "").trim();
-        return { thought, answer };
-      }
-      return { thought: "", answer: raw.trim() };
-    }
-
-    function attachThoughtHeader(bubble, thoughtText, secondsLabel) {
-      if (!secondsLabel && !thoughtText) return;
-      const existing = bubble.querySelector(".thought-box");
-      if (existing) existing.remove();
-
-      const box = document.createElement("div");
-      box.className = "thought-box";
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "thought-toggle";
-
-      const left = document.createElement("span");
-      left.className = "thought-left";
-      left.textContent = "✦ Thought for " + secondsLabel;
-      btn.appendChild(left);
-
-      if (thoughtText) {
-        const chev = document.createElement("span");
-        chev.className = "thought-chevron";
-        chev.textContent = "▼";
-        btn.appendChild(chev);
-
-        const body = document.createElement("div");
-        body.className = "thought-content";
-        body.textContent = thoughtText;
-        btn.onclick = () => box.classList.toggle("open");
-        box.appendChild(btn);
-        box.appendChild(body);
-      } else {
-        btn.style.cursor = "default";
-        box.appendChild(btn);
-      }
-
-      bubble.insertBefore(box, bubble.firstChild);
-    }
-
-    function updateWelcomeGreeting() {
-      const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-      const savedPref = localStorage.getItem("goat_ai_preferred_name");
-      const displayName = (savedPref && savedPref.trim()) ? savedPref.trim() : (user && user.name ? user.name.split(" ")[0] : "");
-      const el = document.getElementById("welcomeGreeting");
-      if (displayName) {
-        el.innerHTML = 'Hello, <span class="hello-name">' + escapeHtml(displayName) + '</span>';
-      } else {
-        el.textContent = "Hello";
-      }
-    }
-
-    function saveSessions() {
-      const safe = sessions.map(s => ({
-        id: s.id,
-        title: s.title,
-        messages: s.messages.map(m => ({
-          role: m.role,
-          text: m.text,
-          thought: m.thought || "",
-          thoughtTime: m.thoughtTime || "",
-          fileNames: m.fileNames || (m.fileName ? [m.fileName] : [])
-        }))
-      }));
-      localStorage.setItem("goat_ai_sessions", JSON.stringify(safe));
-    }
-    function createNewSession() {
-      const id = "chat_" + Date.now();
-      sessions.unshift({ id: id, title: "New Chat", messages: [] });
-      currentSessionId = id; saveSessions(); renderSidebar(); renderChatWindow();
-    }
-    function getCurrentSession() {
-      let s = sessions.find(x => x.id === currentSessionId);
-      if (!s) { createNewSession(); s = sessions[0]; }
-      return s;
-    }
-    function deleteSession(id, e) {
-      e.stopPropagation();
-      sessions = sessions.filter(x => x.id !== id);
-      if (currentSessionId === id) currentSessionId = sessions.length ? sessions[0].id : null;
-      if (!sessions.length) createNewSession(); else { saveSessions(); renderSidebar(); renderChatWindow(); }
-    }
-    function closeMobileDrawer() {
-      document.getElementById("sidebar").classList.remove("mobile-open");
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    }
-    function renderSidebar() {
-      const list = document.getElementById("chatList"); list.innerHTML = "";
-      sessions.forEach(s => {
-        const item = document.createElement("div");
-        item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
-        const span = document.createElement("span"); span.textContent = s.title;
-        const del = document.createElement("button"); del.className = "del-chat-btn"; del.textContent = "✕";
-        del.onclick = (e) => deleteSession(s.id, e);
-        item.appendChild(span); item.appendChild(del);
-        item.onclick = () => { currentSessionId = s.id; renderSidebar(); renderChatWindow(); closeMobileDrawer(); };
-        list.appendChild(item);
-      });
-    }
-    function renderChatWindow() {
-      const chat = document.getElementById("chat"), welcome = document.getElementById("welcome"), s = getCurrentSession();
-      chat.innerHTML = "";
-      if (!s.messages.length) { chat.style.display = "none"; welcome.style.display = "flex"; updateWelcomeGreeting(); return; }
-      welcome.style.display = "none"; chat.style.display = "flex";
-      s.messages.forEach(m => appendMessageDOM(m.role, m.text, m.attachments || [], m.thought, m.thoughtTime));
-    }
-
-    function appendMessageDOM(role, text, attachments, thoughtText, thoughtTime) {
-      const chat = document.getElementById("chat");
-      document.getElementById("welcome").style.display = "none"; chat.style.display = "flex";
-      const div = document.createElement("div"); div.className = "msg " + role;
-
-      if (role === "ai" && (thoughtTime || thoughtText)) {
-        attachThoughtHeader(div, thoughtText || "", thoughtTime || "1.0s");
-      }
-
-      if (Array.isArray(attachments) && attachments.length > 0) {
-        const grid = document.createElement("div");
-        grid.className = "msg-media-grid";
-        attachments.forEach(att => {
-          if (att.isImage && att.dataUrl) {
-            const img = document.createElement("img");
-            img.src = att.dataUrl;
-            grid.appendChild(img);
-          } else if (att.name) {
-            const b = document.createElement("div");
-            b.className = "file-badge";
-            b.textContent = "📎 " + att.name;
-            grid.appendChild(b);
-          }
-        });
-        if (grid.childNodes.length > 0) div.appendChild(grid);
-      }
-
-      const contentBox = document.createElement("div");
-      if (role === "ai") {
-        contentBox.className = "md-body";
-        contentBox.innerHTML = renderFormattedMarkdown(text || "");
-      } else {
-        contentBox.textContent = text || "";
-      }
-      div.appendChild(contentBox);
-      chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
-      return { div, contentBox };
-    }
-
-    function parseJwt(token) {
-      const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-      return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
-    }
-    function updateAccountUI(user) {
-      const outBox = document.getElementById("loggedOutSection");
-      const inBox = document.getElementById("loggedInSection");
-      const chip = document.getElementById("sidebarUserChip");
-      const topImg = document.getElementById("topAvatarImg");
-      const topInit = document.getElementById("topAvatarInitial");
-      const savedPref = localStorage.getItem("goat_ai_preferred_name") || "";
-      if (user) {
-        outBox.style.display = "none"; inBox.style.display = "flex";
-        const activeName = savedPref.trim() || user.name;
-        document.getElementById("modalAvatar").src = user.picture;
-        document.getElementById("modalName").textContent = activeName;
-        document.getElementById("modalEmail").textContent = user.email;
-        document.getElementById("preferredNameInput").value = savedPref.trim() || user.name.split(" ")[0];
-        chip.style.display = "flex";
-        document.getElementById("sidebarAvatar").src = user.picture;
-        document.getElementById("sidebarUserName").textContent = activeName;
-        topImg.src = user.picture;
-        topImg.style.display = "block";
-        topInit.style.display = "none";
-      } else {
-        outBox.style.display = "block"; inBox.style.display = "none"; chip.style.display = "none";
-        document.getElementById("preLoginNameInput").value = savedPref;
-        topImg.style.display = "none";
-        topInit.style.display = "inline";
-        topInit.textContent = savedPref.trim() ? savedPref.trim()[0].toUpperCase() : "G";
-      }
-      syncAccessControls();
-      updateWelcomeGreeting();
-    }
-
-    function openNamePrompt(defaultVal) {
-      const inp = document.getElementById("popupPreferredNameInput");
-      inp.value = defaultVal || "";
-      document.getElementById("namePromptModal").classList.add("open");
-      setTimeout(() => inp.focus(), 100);
-    }
-
-    function savePopupName() {
-      const inp = document.getElementById("popupPreferredNameInput");
-      const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-      const val = inp.value.trim() || (user && user.name ? user.name.split(" ")[0] : "");
-      localStorage.setItem("goat_ai_preferred_name", val);
-      localStorage.setItem("goat_ai_name_confirmed", "true");
-      document.getElementById("namePromptModal").classList.remove("open");
-      updateAccountUI(user);
-    }
-
-    document.getElementById("confirmPopupNameBtn").onclick = savePopupName;
-    document.getElementById("popupPreferredNameInput").onkeydown = (e) => { if (e.key === "Enter") savePopupName(); };
-
-    function handleAuthResponse(res) {
-      const p = parseJwt(res.credential), user = { name: p.name, email: p.email, picture: p.picture };
-      const preName = document.getElementById("preLoginNameInput").value.trim();
-      localStorage.setItem("goat_ai_user", JSON.stringify(user));
-      document.getElementById("settingsModal").classList.remove("open");
-      if (preName) {
-        localStorage.setItem("goat_ai_preferred_name", preName);
-        localStorage.setItem("goat_ai_name_confirmed", "true");
-        updateAccountUI(user);
-      } else {
-        const suggested = p.given_name || (p.name ? p.name.split(" ")[0] : "");
-        localStorage.setItem("goat_ai_preferred_name", suggested);
-        updateAccountUI(user);
-        openNamePrompt(suggested);
-      }
-    }
-
-    function initAuthBtn() {
-      if (window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({ client_id: AUTH_CLIENT_ID, callback: handleAuthResponse });
-        google.accounts.id.renderButton(document.getElementById("googleBtnContainer"), { theme: "outline", size: "large", width: "300" });
-      } else { setTimeout(initAuthBtn, 300); }
-    }
-
-    function isAndroidAPK() {
-      return !!(window.AndroidUpdater && typeof window.AndroidUpdater.getVersionCode === "function");
-    }
-
-    function updateAutoUpdateUI() {
-      const enabled = localStorage.getItem("goat_ai_auto_update") === "true";
-      const pill = document.getElementById("autoUpdateToggle");
-      if (pill) pill.classList.toggle("on", enabled);
-    }
-
-    async function checkAndInstallAPKUpdate(manual) {
-      if (!isAndroidAPK()) return;
-      const statusEl = document.getElementById("updateStatusText");
-      try {
-        if (manual && statusEl) statusEl.textContent = "Checking for updates...";
-        const currentCode = Number(window.AndroidUpdater.getVersionCode());
-        const res = await fetch(RELEASES_API, { cache: "no-store" });
-        if (!res.ok) throw new Error("Update check failed");
-        const rel = await res.json();
-        const tag = rel.tag_name || "";
-        const parts = tag.split(".");
-        const latestCode = Number(parts[parts.length - 1]);
-        const apkAsset = Array.isArray(rel.assets) ? rel.assets.find(a => a.name && a.name.endsWith(".apk")) : null;
-
-        if (latestCode && latestCode > currentCode && apkAsset && apkAsset.browser_download_url) {
-          if (statusEl) statusEl.textContent = "Downloading " + tag + "...";
-          if (!window.AndroidUpdater.canInstallPackages()) {
-            window.AndroidUpdater.requestInstallPermission();
-            if (statusEl) statusEl.textContent = "Allow 'Install unknown apps', then tap Check again.";
-            return;
-          }
-          window.AndroidUpdater.downloadAndInstall(apkAsset.browser_download_url, tag);
-        } else if (manual && statusEl) {
-          statusEl.textContent = "You're up to date (Build " + currentCode + ").";
-        }
-      } catch (err) {
-        if (manual && statusEl) statusEl.textContent = "Could not check updates right now.";
-      }
-    }
-
-    function initAPKUpdater() {
-      if (!isAndroidAPK()) return;
-      document.getElementById("apkUpdateCard").style.display = "flex";
-      updateAutoUpdateUI();
-
-      const setting = localStorage.getItem("goat_ai_auto_update");
-      if (setting === null) {
-        document.getElementById("autoUpdatePromptModal").classList.add("open");
-      } else if (setting === "true") {
-        checkAndInstallAPKUpdate(false);
-      }
-    }
-
-    window.onload = () => {
-      const savedUser = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
-      updateAccountUI(savedUser);
-      if (sessions.length) { currentSessionId = sessions[0].id; renderSidebar(); renderChatWindow(); } else { createNewSession(); }
-      initAuthBtn();
-      initAPKUpdater();
-
-      if (savedUser && localStorage.getItem("goat_ai_name_confirmed") !== "true") {
-        const existing = localStorage.getItem("goat_ai_preferred_name") || (savedUser.name ? savedUser.name.split(" ")[0] : "");
-        openNamePrompt(existing);
-      }
-    };
-
-    document.querySelectorAll(".stack-pill[data-prompt]").forEach(btn => {
-      btn.onclick = () => {
-        const inp = document.getElementById("input");
-        inp.value = btn.getAttribute("data-prompt");
-        inp.focus();
-      };
+  function renderFormattedMarkdown(text) {
+    const codeBlocks = [];
+    let processed = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      const cleanCode = code.replace(/\n$/, "");
+      codeBlocks.push('<div class="code-wrap"><div class="code-head">' + escapeHtml(lang || "code") + '</div><pre><code>' + escapeHtml(cleanCode) + '</code></pre></div>');
+      return "___CODEBLOCK_" + idx + "___";
     });
-    document.getElementById("stackFilesBtn").onclick = () => document.getElementById("fileInput").click();
 
-    document.getElementById("enableAutoUpdateBtn").onclick = () => {
-      localStorage.setItem("goat_ai_auto_update", "true");
-      updateAutoUpdateUI();
-      document.getElementById("autoUpdatePromptModal").classList.remove("open");
-      checkAndInstallAPKUpdate(true);
-    };
-    document.getElementById("notNowAutoUpdateBtn").onclick = () => {
-      localStorage.setItem("goat_ai_auto_update", "false");
-      updateAutoUpdateUI();
-      document.getElementById("autoUpdatePromptModal").classList.remove("open");
-    };
-    document.getElementById("dismissAutoUpdateBtn").onclick = () => {
-      document.getElementById("autoUpdatePromptModal").classList.remove("open");
-    };
-    document.getElementById("autoUpdateToggle").onclick = () => {
-      const next = localStorage.getItem("goat_ai_auto_update") !== "true";
-      localStorage.setItem("goat_ai_auto_update", next ? "true" : "false");
-      updateAutoUpdateUI();
-      if (next) checkAndInstallAPKUpdate(true);
-    };
-    document.getElementById("checkUpdateNowBtn").onclick = () => checkAndInstallAPKUpdate(true);
+    processed = escapeHtml(processed);
+    processed = processed.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+    processed = processed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    processed = processed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-    document.getElementById("toggleBtn").onclick = () => {
-      const sb = document
+    const lines = processed.split("\n");
+    let html = "", inList = false;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>" + trimmed.slice(2) + "</li>";
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        if (trimmed.startsWith("### ")) html += "<p><strong>" + trimmed.slice(4) + "</strong></p>";
+        else if (trimmed.startsWith("## ")) html += "<p><strong>" + trimmed.slice(3) + "</strong></p>";
+        else if (trimmed.startsWith("# ")) html += "<p><strong>" + trimmed.slice(2) + "</strong></p>";
+        else if (trimmed === "") html += "";
+        else html += "<p>" + line + "</p>";
+      }
+    }
+    if (inList) html += "</ul>";
+
+    codeBlocks.forEach((block, idx) => {
+      html = html.replace("<p>___CODEBLOCK_" + idx + "___</p>", block).replace("___CODEBLOCK_" + idx + "___", block);
+    });
+    return html;
+  }
+
+  function parseThoughtAndAnswer(raw) {
+    const m = raw.match(/<thought>([\s\S]*?)<\/thought>/i);
+    if (m) {
+      const thought = m[1].trim();
+      const answer = raw.replace(m[0], "").trim();
+      return { thought, answer };
+    }
+    return { thought: "", answer: raw.trim() };
+  }
+
+  function attachThoughtHeader(bubble, thoughtText, secondsLabel) {
+    if (!secondsLabel && !thoughtText) return;
+    const existing = bubble.querySelector(".thought-box");
+    if (existing) existing.remove();
+
+    const box = document.createElement("div");
+    box.className = "thought-box";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "thought-toggle";
+
+    const left = document.createElement("span");
+    left.className = "thought-left";
+    left.textContent = "✦ Thought for " + secondsLabel;
+    btn.appendChild(left);
+
+    if (thoughtText) {
+      const chev = document.createElement("span");
+      chev.className = "thought-chevron";
+      chev.textContent = "▼";
+      btn.appendChild(chev);
+
+      const body = document.createElement("div");
+      body.className = "thought-content";
+      body.textContent = thoughtText;
+      btn.onclick = () => box.classList.toggle("open");
+      box.appendChild(btn);
+      box.appendChild(body);
+    } else {
+      btn.style.cursor = "default";
+      box.appendChild(btn);
+    }
+
+    bubble.insertBefore(box, bubble.firstChild);
+  }
+
+  function updateWelcomeGreeting() {
+    const user = JSON.parse(localStorage.getItem("goat_ai_user") || "null");
+    const savedPref = localStorage.getItem("goat_ai_preferred_name");
+    const displayName = (savedPref && savedPref.trim()) ? savedPref.trim() : (user && user.name ? user.name.split(" ")[0] : "");
+    const el = document.getElementById("welcomeGreeting");
+    if (displayName) {
+      el.innerHTML = 'Hello, <span class="hello-name">' + escapeHtml(displayName) + '</span>';
+    } else {
+      el.textContent = "Hello";
+    }
+  }
+
+  function saveSessions() {
+    const safe = sessions.map(s => ({
+      id: s.id,
+      title: s.title,
+      messages: s.messages.map(m => ({
+        role: m.role,
+        text: m.text,
+        thought: m.thought || "",
+        thoughtTime: m.thoughtTime || "",
+        fileNames: m.fileNames || (m.fileName ? [m.fileName] : [])
+      }))
+    }));
+    localStorage.setItem("goat_ai_sessions", JSON.stringify(safe));
+  }
+  function createNewSession() {
+    const id = "chat_" + Date.now();
+    sessions.unshift({ id: id, title: "New Chat", messages: [] });
+    currentSessionId = id; saveSessions(); renderSidebar(); renderChatWindow();
+  }
+  function getCurrentSession() {
+    let s = sessions.find(x => x.id === currentSessionId);
+    if (!s) { createNewSession(); s = sessions[0]; }
+    return s;
+  }
+  function deleteSession(id, e) {
+    e.stopPropagation();
+    sessions = sessions.filter(x => x.id !== id);
+    if (currentSessionId === id) currentSessionId = sessions.length ? sessions[0].id : null;
+    if (!sessions.length) createNewSession(); else { saveSessions(); renderSidebar(); renderChatWindow(); }
+  }
+  function closeMobileDrawer() {
+    document.getElementById("sidebar").classList.remove("mobile-open");
+    document.getElementById("drawerBackdrop").classList.remove("open");
+  }
+  function renderSidebar() {
+    const list = document.getElementById("chatList"); list.innerHTML = "";
+    sessions.forEach(s => {
+      const item = document.createElement("div");
+      item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
+      const span = document.createElement("span"); span.textContent = s.title;
+      const del = document.createElement("button"); del.className = "del-chat-btn"; del.textContent = "✕";
+      del.onclick = (e) => deleteSession(s.id, e);
+      item.appendChild(span); item.appendChild(del);
+      item.onclick = () => { currentSessionId = s.id; renderSidebar(); renderChatWindow(); closeMobileDrawer(); };
+      list.appendChild(item);
+    });
+  }
+  function renderChatWindow() {
+    const chat = document.getElementById("chat"), welcome = document.getElementById("welcome"), s = getCurrentSession();
+    chat.innerHTML = "";
+    if (!s.messages.length) { chat.style.display = "none"; welcome.style.display = "flex"; updateWelcomeGreeting(); return; }
+    welcome.style.display = "none"; chat.style.display = "flex";
+    s.messages.forEach(m => appendMessageDOM(m.role, m.text, m.attachments || [], m.thought, m.thoughtTime));
+  }
+
+  function appendMessageDOM(role, text, attachments, thoughtText, thoughtTime) {
+    const chat = document.getElementById("chat");
+    document.getElementById("welcome").style.display = "none"; chat.style.display = "flex";
+    const div = document.createElement("div"); div.className = "msg " + role;
+
+    if (role === "ai" && (thoughtTime || thoughtText)) {
+      attachThoughtHeader(div, thoughtText || "", thoughtTime || "1.0s");
+    }
+
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      const grid = document.createElement("div");
+      grid.className = "msg-media-grid";
+      attachments.forEach(att => {
+        if (att.isImage && att.dataUrl) {
+          const img = document.createElement("img");
+          img.src = att.dataUrl;
+          grid.appendChild(img);
+        } else if (att.name) {
+          const b = document.createElement("div");
+          b.className = "file-badge";
+          b.textContent = "📎 " + att.name;
+          grid.appendChild(b);
+        }
+      });
+      if (grid.childNodes.length > 0) div.appendChild(grid);
+    }
+
+    const contentBox = document.createElement("div");
+    if (role === "ai") {
+      contentBox.className = "md-body";
+      contentBox.innerHTML = renderFormattedMarkdown(text || "");
+    } else {
+      contentBox.textContent = text || "";
+    }
+    div.appendChild(contentBox);
+    chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
+    return { div, contentBox };
+  }
+
+  function parseJwt(token) {
+    const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+  }
+  function updateAccountUI(user) {
+    const outBox = document.getElementById("loggedOutSection");
+    const inBox = document.getElementById("loggedInSection");
+    const chip = document.getElementById("sidebarUserChip");
+    const topImg = document.getElementById("topAvatarImg");
+    const topInit = document.getElementById("topAvatarInitial");
+    const savedPref = localStorage.getItem("goat_ai_preferred_name") || "";
+    if (user) {
+      outBox.style.display = "none"; inBox.style.display = "flex";
+      const activeName = savedPref.trim() || user.name;
+      document.getElementById("modalAvatar").src = user.picture;
+      document.getElementById("modalName").textContent = activeName;
+      document.getElementById("modalEmail").textContent = user.email;
+      document.getElementById("preferredNameInput").value = savedPref.trim() || user.name.split(" ")[0];
+      chip.style.display = "flex";
+      document.getElementById("sidebarAvatar").src = user.picture;
+      document.getElementById("sidebarUserName").textContent = activeName;
+      topImg.src = user.picture;
+      topImg.style.display = "block";
+      topInit.style.display = "none";
+    } else {
+      outBox.style.display = "block"; inBox.style.display = "none"; chip.style.display = "none";
+      document.getElementById("preLoginNameInput").value = savedPref;
+      topImg.style.display = "none";
+      topInit.style.display = "inline";
+      topInit.textContent = savedPref.trim() ? savedPref.trim()[0].toUpperCase() : "G";
+    }
+    syncAccessControls();
+    updateWelcomeGreeting();
+  }
+
+  function openNamePrompt(defaultVal) {
+    const inp = document.getElementById("popupPreferredNameInput");
+    inp.value = defaultVal || "";
+    document.getElementById("namePromptModal").classList.add("
