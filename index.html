@@ -1023,7 +1023,5 @@ async function askGemini(session, files, text, isVoice) {
     if (m.text) parts.push({ text: m.text });
     if (idx === recent.length - 1 && files.length) {
       files.forEach(function(att) {
+        var b64Data = att.dataUrl.split(",")[1];
         parts.push({
-          inline_data: {
-            mime_type: att.mime,
-            data: att.dataUrl.split(",")[
