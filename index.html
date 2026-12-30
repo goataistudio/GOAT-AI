@@ -827,7 +827,4 @@
       renderFileChips();
     }
 
-    async function askGemini(session, attachments, latestText, isVoiceMode) {
-      const admin = isVerifiedAdmin();
-      const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
-      const nameInstruction = prefName ? " The user's preferred name is " + prefName + "; address them by that name naturally when appropriate." :
+    async function askGemini(session
