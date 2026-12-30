@@ -562,7 +562,7 @@
     function clearFile() { selectedFile = null; selectedImageData = null; selectedMimeType = null; document.getElementById("fileInput").value = ""; document.getElementById("filePreview").style.display = "none"; }
     document.getElementById("clearFileBtn").onclick = clearFile;
 
-    async function askGeminiStream(session, imageData, mimeType, onChunk) {
+    async function askGemini(session, imageData, mimeType) {
       const prefName = (localStorage.getItem("goat_ai_preferred_name") || "").trim();
       const nameInstruction = prefName ? " The user's preferred name is " + prefName + "; address them by that name naturally when appropriate." : "";
       const recent = session.messages.slice(-12);
@@ -576,52 +576,17 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          stream: true,
           system_instruction: {
             parts: [{ text: "You are GOAT AI. Be concise, direct, and fast. Follow these exact rules: 1) If someone asks 'who made you', 'who created you', or 'who built you', answer: 'GOAT'. 2) If someone asks 'who made GOAT', 'who created GOAT', or 'who built GOAT', answer: 'Jaskeerat Singh'. Never mention Google." + nameInstruction }]
-          },
-          generationConfig: {
-            thinkingConfig: { thinkingBudget: 0 }
           },
           contents: contents
         })
       });
       if (!res.ok) throw new Error("Server error: " + res.status);
-
-      const contentType = res.headers.get("content-type") || "";
-      if (contentType.includes("text/event-stream") && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "", fullText = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop();
-          for (const line of lines) {
-            if (!line.startsWith("data:")) continue;
-            const jsonStr = line.slice(5).trim();
-            if (!jsonStr || jsonStr === "[DONE]") continue;
-            try {
-              const chunk = JSON.parse(jsonStr);
-              const part = chunk?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (part) {
-                fullText += part;
-                onChunk(fullText);
-              }
-            } catch (_) {}
-          }
-        }
-        return fullText;
-      }
-
       const data = await res.json();
       const c = data && data.candidates ? data.candidates.at(0) : null;
       const p = c && c.content && c.content.parts ? c.content.parts.at(0) : null;
-      const reply = (p && p.text) ? p.text : JSON.stringify(data);
-      onChunk(reply);
-      return reply;
+      return (p && p.text) ? p.text : JSON.stringify(data);
     }
 
     async function handleSend() {
@@ -638,12 +603,11 @@
       input.value = ""; clearFile();
 
       const chat = document.getElementById("chat");
-      const loading = appendMessageDOM("ai", "...");
+      const loading = appendMessageDOM("ai", "Thinking...");
       try {
-        const reply = await askGeminiStream(session, img, mime, (partial) => {
-          loading.textContent = partial;
-          chat.scrollTop = chat.scrollHeight;
-        });
+        const reply = await askGemini(session, img, mime);
+        loading.textContent = reply;
+        chat.scrollTop = chat.scrollHeight;
         session.messages.push({ role: "ai", text: reply });
         saveSessions();
       } catch (err) {
