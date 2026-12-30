@@ -1010,4 +1010,19 @@ document.querySelectorAll(".chip-btn[data-prompt]").forEach(function(b) {
 document.getElementById("chipFilesBtn").onclick = function() {
   document.getElementById("fileInput").click();
 };
-document.getElementById("toggleBtn").onclick = function()
+document.getElementById("toggleBtn").onclick = function() {
+  document.getElementById("sidebar").classList.toggle("collapsed");
+};
+document.getElementById("newChatBtn").onclick = function() {
+  pendingFiles = [];
+  renderChips();
+  setTool("");
+  createNewSession();
+};
+document.getElementById("openSettingsBtn").onclick = function() {
+  document.getElementById("settingsModal").classList.add("open");
+};
+document.getElementById("closeSettingsBtn").onclick = function() {
+  document.getElementById("settingsModal").classList.remove("open");
+};
+var saveGuestBtn = document.getElementById("save
