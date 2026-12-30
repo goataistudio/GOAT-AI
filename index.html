@@ -1023,8 +1023,5 @@ async function askGemini(session, files, text, isVoice) {
     if (idx === recent.length - 1 && files.length) {
       files.forEach(function(att) {
         var commaIdx = att.dataUrl.indexOf(",");
-        var rawB64 = commaIdx > -1 ? att.dataUrl.slice(commaIdx + 1) : "";
-        parts.push({
-          inline_data: {
-            mime_type: att.mime,
-            data
+        var b64Str = commaIdx > -1 ? att.dataUrl.slice(commaIdx + 1) : "";
+        var item = { inline_data: { mime_type: att.mime, data: b64Str } };
