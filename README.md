@@ -14,5 +14,5 @@ A clean, fast, conversational AI assistant powered by Google Gemini—ready to u
 
 ## How to Use
 
-- **On Web (Phone or Computer):** Open `https://github.io` and start chatting.
+- **On Web (Phone or Computer):** Open `(https://goataistudio.github.io/GOAT-AI/)` and start chatting.
 - **On Android (APK):** Go to `https://github.com`, download the latest `app-debug.apk`, and tap **Install**.
