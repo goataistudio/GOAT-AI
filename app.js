@@ -6,13 +6,30 @@ window.onerror = function(msg, url, line) {
   }
 };
 
-var PROXY_URL = "https://workers.dev";
-var AUTH_ID = "googleusercontent.com";
+var GEMINI_MODEL = "gemini-2.5-flash";
+var AUTH_ID = "999943880620-" +
+  "pcnkdm0i9biempndim9jkia4nghl1k48" +
+  ".apps.googleusercontent.com";
 
 var sTag = document.createElement("script");
-sTag.src = "https://google.com";
+sTag.src = "https://accounts." +
+  "google.com" + "/gsi/client";
 sTag.async = true;
 document.head.appendChild(sTag);
+
+var apiKeyInput = document.getElementById("apiKeyInput");
+var saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+if (apiKeyInput) {
+  apiKeyInput.value = localStorage.getItem("goat_ai_api_key") || "";
+}
+if (saveApiKeyBtn) {
+  saveApiKeyBtn.onclick = function() {
+    var k = (apiKeyInput.value || "").trim();
+    localStorage.setItem("goat_ai_api_key", k);
+    saveApiKeyBtn.textContent = "Saved!";
+    setTimeout(function() { saveApiKeyBtn.textContent = "Save"; }, 1200);
+  };
+}
 
 var pendingFiles = [];
 var currentSessionId = null;
@@ -151,17 +168,16 @@ function getEffectiveMode(text, files) {
 }
 
 function esc(str) {
-  var s = String(str);
-  s = s.replace(/&/g, "&amp;");
-  s = s.replace(/</g, "&lt;");
-  s = s.replace(/>/g, "&gt;");
-  return s;
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function renderMd(text) {
   var blocks = [];
   var rawCodes = [];
-  var fence = new RegExp("```(\\w*)\\n?([\\s\(\S\)]*?)```", "g");
+  var fence = /```(\w*)\n?([\s\(\S\)]*?)```/g;
   var out = text.replace(fence, function(_, l, c) {
     var idx = blocks.length;
     var clean = c.replace(/\n$/, "");
@@ -583,8 +599,9 @@ function initAuth() {
       client_id: AUTH_ID,
       callback: handleAuth
     });
+    var btnBox = document.getElementById("googleBtnContainer");
     google.accounts.id.renderButton(
-      document.getElementById("googleBtnContainer"),
+      btnBox,
       { theme: "outline", size: "large", width: "300" }
     );
   } else {
@@ -688,6 +705,11 @@ document.getElementById("fileInput").onchange = function(e) {
 };
 
 async function askGemini(session, files, text, isVoice) {
+  var apiKey = (localStorage.getItem("goat_ai_api_key") || "").trim();
+  if (!apiKey) {
+    throw new Error("Open Settings and paste your Gemini API key first.");
+  }
+
   var mode = getEffectiveMode(text, files);
   var pRaw = localStorage.getItem("goat_ai_preferred_name") || "";
   var pref = pRaw.trim();
@@ -730,7 +752,12 @@ async function askGemini(session, files, text, isVoice) {
     };
   });
 
-  var res = await fetch(PROXY_URL, {
+  var directUrl = "https://generativelanguage." +
+    "googleapis.com" +
+    GEMINI_MODEL + ":generateContent?key=" +
+    encodeURIComponent(apiKey);
+
+  var res = await fetch(directUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -738,9 +765,11 @@ async function askGemini(session, files, text, isVoice) {
       contents: contents
     })
   });
-  if (!res.ok) throw new Error("Proxy HTTP " + res.status);
   var data = await res.json();
-  if (data.error) throw new Error(data.error.message || "API Error");
+  if (!res.ok || data.error) {
+    var msg = (data.error && data.error.message) || ("HTTP " + res.status);
+    throw new Error(msg);
+  }
   var c = data.candidates && data.candidates[0];
   var p = c && c.content && c.content.parts && c.content.parts[0];
   return p && p.text ? p.text : JSON.stringify(data);
