@@ -6,15 +6,11 @@ window.onerror = function(msg, url, line) {
   }
 };
 
-var PROXY_URL = "https://goat-ai-proxy." +
-  "keeratsingh783" + ".workers.dev";
-var AUTH_ID = "999943880620-" +
-  "pcnkdm0i9biempndim9jkia4nghl1k48" +
-  ".apps.googleusercontent.com";
+var PROXY_URL = "https://workers.dev";
+var AUTH_ID = "googleusercontent.com";
 
 var sTag = document.createElement("script");
-sTag.src = "https://accounts." +
-  "google.com" + "/gsi/client";
+sTag.src = "https://google.com";
 sTag.async = true;
 document.head.appendChild(sTag);
 
@@ -41,8 +37,7 @@ function selectMode(mode) {
   currentMode = mode;
   localStorage.setItem("goat_ai_mode", mode);
   modePillText.textContent = modeLabels[mode];
-  var opts = document.querySelectorAll(".mode-opt");
-  opts.forEach(function(b) {
+  document.querySelectorAll(".mode-opt").forEach(function(b) {
     var m = b.getAttribute("data-mode");
     b.classList.toggle("selected", m === mode);
   });
@@ -123,10 +118,8 @@ function openCanvasWithCode(code) {
 
 function showCanvasTab(tab) {
   var isPrev = tab === "preview";
-  var cBtn = document.getElementById("tabCodeBtn");
-  var pBtn = document.getElementById("tabPreviewBtn");
-  cBtn.classList.toggle("active", !isPrev);
-  pBtn.classList.toggle("active", isPrev);
+  document.getElementById("tabCodeBtn").classList.toggle("active", !isPrev);
+  document.getElementById("tabPreviewBtn").classList.toggle("active", isPrev);
   canvasEditor.style.display = isPrev ? "none" : "block";
   canvasPreview.style.display = isPrev ? "block" : "none";
   if (isPrev) canvasPreview.srcdoc = canvasEditor.value;
@@ -152,12 +145,8 @@ document.getElementById("copyCanvasBtn").onclick = function() {
 };
 
 function getEffectiveMode(text, files) {
-  if (currentMode === "light" || currentMode === "pro") {
-    return currentMode;
-  }
-  if ((files && files.length) || text.length > 140) {
-    return "pro";
-  }
+  if (currentMode === "light" || currentMode === "pro") return currentMode;
+  if ((files && files.length) || text.length > 140) return "pro";
   return "light";
 }
 
@@ -172,17 +161,15 @@ function esc(str) {
 function renderMd(text) {
   var blocks = [];
   var rawCodes = [];
-  var fence = new RegExp("```(\\w*)\\n?([\\s\\S]*?)```", "g");
+  var fence = new RegExp("```(\\w*)\\n?([\\s\(\S\)]*?)```", "g");
   var out = text.replace(fence, function(_, l, c) {
     var idx = blocks.length;
-    var clean = c.replace(/\n\$/, "");
+    var clean = c.replace(/\n$/, "");
     rawCodes.push(clean);
     var h = '<div class="code-wrap"><div class="code-head">';
     h += "<span>" + esc(l || "code") + "</span>";
-    h += '<button type="button" class="code-open-btn" ';
-    h += 'data-cidx="' + idx + '">Open in Canvas</button>';
-    h += "</div><pre><code>" + esc(clean);
-    h += "</code></pre></div>";
+    h += '<button type="button" class="code-open-btn" data-cidx="' + idx + '">Open in Canvas</button>';
+    h += "</div><pre><code>" + esc(clean) + "</code></pre></div>";
     blocks.push(h);
     return "___CB_" + idx + "___";
   });
@@ -281,9 +268,7 @@ function createNewSession() {
 }
 
 function getSession() {
-  var s = sessions.find(function(x) {
-    return x.id === currentSessionId;
-  });
+  var s = sessions.find(function(x) { return x.id === currentSessionId; });
   if (!s) {
     createNewSession();
     s = sessions[0];
@@ -293,14 +278,12 @@ function getSession() {
 
 function renderSidebar() {
   var list = document.getElementById("chatList");
-  var qEl = document.getElementById("searchChats");
-  var q = (qEl.value || "").toLowerCase();
+  var q = (document.getElementById("searchChats").value || "").toLowerCase();
   list.innerHTML = "";
   sessions.forEach(function(s) {
     if (q && s.title.toLowerCase().indexOf(q) === -1) return;
     var item = document.createElement("div");
-    var act = s.id === currentSessionId ? " active" : "";
-    item.className = "chat-item" + act;
+    item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
     var span = document.createElement("span");
     span.textContent = s.title;
     var del = document.createElement("button");
@@ -308,9 +291,7 @@ function renderSidebar() {
     del.textContent = "✕";
     del.onclick = function(e) {
       e.stopPropagation();
-      sessions = sessions.filter(function(x) {
-        return x.id !== s.id;
-      });
+      sessions = sessions.filter(function(x) { return x.id !== s.id; });
       if (!sessions.length) createNewSession();
       else {
         currentSessionId = sessions[0].id;
@@ -346,9 +327,7 @@ function renderChat() {
   welcome.style.display = "none";
   chat.style.display = "flex";
   s.messages.forEach(function(m, idx) {
-    var atts = m.attachments || [];
-    var tt = m.thoughtTime || "";
-    appendMsg(m.role, m.text, atts, tt, idx);
+    appendMsg(m.role, m.text, m.attachments || [], m.thoughtTime || "", idx);
   });
 }
 
@@ -482,8 +461,7 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
   chat.style.display = "flex";
 
   var row = document.createElement("div");
-  var rCls = role === "user" ? "user-row" : "ai-row";
-  row.className = "msg-row " + rCls;
+  row.className = "msg-row " + (role === "user" ? "user-row" : "ai-row");
 
   var div = document.createElement("div");
   div.className = "msg " + role;
@@ -605,9 +583,8 @@ function initAuth() {
       client_id: AUTH_ID,
       callback: handleAuth
     });
-    var btnBox = document.getElementById("googleBtnContainer");
     google.accounts.id.renderButton(
-      btnBox,
+      document.getElementById("googleBtnContainer"),
       { theme: "outline", size: "large", width: "300" }
     );
   } else {
@@ -656,4 +633,389 @@ nameBtn.onclick = function() {
   var v = document.getElementById("preferredNameInput").value.trim();
   localStorage.setItem("goat_ai_preferred_name", v);
   var uRaw = localStorage.getItem("goat_ai_user") || "null";
-  updateAccountUI(JSON.parse(
+  var uParsed = JSON.parse(uRaw);
+  updateAccountUI(uParsed);
+  nameBtn.textContent = "Saved!";
+  setTimeout(function() { nameBtn.textContent = "Save"; }, 1200);
+};
+document.getElementById("signOutBtn").onclick = function() {
+  localStorage.removeItem("goat_ai_user");
+  localStorage.removeItem("goat_ai_preferred_name");
+  updateAccountUI(null);
+};
+document.getElementById("clearAllChatsBtn").onclick = function() {
+  localStorage.removeItem("goat_ai_sessions");
+  sessions = [];
+  createNewSession();
+  document.getElementById("settingsModal").classList.remove("open");
+};
+
+function renderChips() {
+  var list = document.getElementById("filePreviewList");
+  list.innerHTML = "";
+  list.style.display = pendingFiles.length ? "flex" : "none";
+  pendingFiles.forEach(function(f, idx) {
+    var chip = document.createElement("div");
+    chip.className = "file-chip";
+    chip.textContent = f.name + " ";
+    var rm = document.createElement("button");
+    rm.textContent = "✕";
+    rm.onclick = function() {
+      pendingFiles.splice(idx, 1);
+      renderChips();
+    };
+    chip.appendChild(rm);
+    list.appendChild(chip);
+  });
+}
+
+document.getElementById("fileInput").onchange = function(e) {
+  var files = Array.from(e.target.files || []);
+  files.forEach(function(file) {
+    var r = new FileReader();
+    r.onload = function(ev) {
+      pendingFiles.push({
+        name: file.name,
+        isImage: file.type.startsWith("image/"),
+        mime: file.type || "application/octet-stream",
+        dataUrl: ev.target.result
+      });
+      renderChips();
+    };
+    r.readAsDataURL(file);
+  });
+  document.getElementById("fileInput").value = "";
+};
+
+async function askGemini(session, files, text, isVoice) {
+  var mode = getEffectiveMode(text, files);
+  var pRaw = localStorage.getItem("goat_ai_preferred_name") || "";
+  var pref = pRaw.trim();
+  var nameRule = pref ? (" Address the user as " + pref + ".") : "";
+  var modeRule = mode === "pro"
+    ? " Provide thorough, step-by-step, expert-level reasoning."
+    : " Be concise and helpful.";
+  var toolRule = "";
+  if (activeTool === "research") {
+    toolRule = " Format as a comprehensive Deep Research report with headings, key findings, pros/cons, and conclusion.";
+  } else if (activeTool === "canvas") {
+    toolRule = " Output clean, complete, single-file code inside one fenced markdown code block so it opens in Canvas.";
+  } else if (activeTool === "search") {
+    toolRule = " Provide verified, factual, structured information.";
+  }
+  if (isVoice) {
+    toolRule = " Reply in 2 short spoken sentences with no markdown.";
+  }
+  var sys = "You are GOAT AI. GOAT AI was created by Jaskeerat Singh." + nameRule + modeRule + toolRule;
+
+  var recent = session.messages.slice(-10);
+  var contents = recent.map(function(m, idx) {
+    var parts = [];
+    if (m.text) parts.push({ text: m.text });
+    if (idx === recent.length - 1 && files.length) {
+      files.forEach(function(att) {
+        var cIdx = att.dataUrl.indexOf(",");
+        var b64Str = cIdx > -1 ? att.dataUrl.slice(cIdx + 1) : "";
+        parts.push({
+          inline_data: {
+            mime_type: att.mime,
+            data: b64Str
+          }
+        });
+      });
+    }
+    return {
+      role: m.role === "user" ? "user" : "model",
+      parts: parts
+    };
+  });
+
+  var res = await fetch(PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: sys }] },
+      contents: contents
+    })
+  });
+  if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+  var data = await res.json();
+  if (data.error) throw new Error(data.error.message || "API Error");
+  var c = data.candidates && data.candidates[0];
+  var p = c && c.content && c.content.parts && c.content.parts[0];
+  return p && p.text ? p.text : JSON.stringify(data);
+}
+
+async function runPrompt(text, files) {
+  if (isSending) return;
+  isSending = true;
+  document.getElementById("sendBtn").disabled = true;
+
+  var session = getSession();
+  if (!session.messages.length) {
+    session.title = text ? text.slice(0, 28) : files[0].name;
+  }
+  var uIdx = session.messages.length;
+  session.messages.push({ role: "user", text: text, attachments: files });
+  saveSessions();
+  renderSidebar();
+  appendMsg("user", text, files, "", uIdx);
+
+  var usedCanvas = activeTool === "canvas";
+  var startTime = performance.now();
+  var aiIdx = uIdx + 1;
+  var msgObj = appendMsg("ai", "Thinking...", [], "", aiIdx);
+  try {
+    var reply = await askGemini(session, files, text, false);
+    var sec = Math.max(0.2, (performance.now() - startTime) / 1000);
+    var secLabel = sec.toFixed(1) + "s";
+
+    setThoughtLabel(msgObj.div, secLabel);
+    var rendered = renderMd(reply);
+    msgObj.box.innerHTML = rendered.html;
+    msgObj.box.querySelectorAll(".code-open-btn").forEach(function(btn) {
+      btn.onclick = function() {
+        var ci = Number(btn.getAttribute("data-cidx"));
+        openCanvasWithCode(rendered.codes[ci] || "");
+      };
+    });
+    if (usedCanvas && rendered.codes.length) {
+      openCanvasWithCode(rendered.codes[0]);
+    }
+
+    session.messages.push({
+      role: "ai",
+      text: reply,
+      thoughtTime: secLabel
+    });
+    saveSessions();
+    attachAiActions(msgObj.row, msgObj.box, aiIdx);
+  } catch (err) {
+    msgObj.box.textContent = "Error: " + err.message;
+  } finally {
+    isSending = false;
+    document.getElementById("sendBtn").disabled = false;
+  }
+}
+
+function handleSend() {
+  var inp = document.getElementById("input");
+  var text = inp.value.trim();
+  if (!text && !pendingFiles.length) return;
+  var files = pendingFiles.slice();
+  inp.value = "";
+  pendingFiles = [];
+  renderChips();
+  runPrompt(text, files);
+}
+
+function regenerateLast() {
+  if (isSending) return;
+  var s = getSession();
+  if (!s.messages.length) return;
+  if (s.messages[s.messages.length - 1].role === "ai") {
+    s.messages.pop();
+  }
+  var lastUser = s.messages.pop();
+  if (!lastUser) return;
+  saveSessions();
+  renderChat();
+  runPrompt(lastUser.text || "", lastUser.attachments || []);
+}
+
+document.getElementById("sendBtn").onclick = handleSend;
+document.getElementById("input").onkeydown = function(e) {
+  if (e.key === "Enter") handleSend();
+};
+
+var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+var dictateRec = null;
+var isDictating = false;
+var dictateBtn = document.getElementById("dictateBtn");
+
+dictateBtn.onclick = function() {
+  if (!SpeechRec) return;
+  if (isDictating && dictateRec) {
+    try { dictateRec.stop(); } catch (_) {}
+    return;
+  }
+  dictateRec = new SpeechRec();
+  dictateRec.lang = "en-US";
+  dictateRec.interimResults = true;
+  isDictating = true;
+  dictateBtn.classList.add("recording");
+  var inp = document.getElementById("input");
+  var base = inp.value ? inp.value + " " : "";
+  dictateRec.onresult = function(e) {
+    var txt = "";
+    for (var i = 0; i < e.results.length; i++) {
+      txt += e.results[i][0].transcript;
+    }
+    inp.value = base + txt;
+  };
+  dictateRec.onend = function() {
+    isDictating = false;
+    dictateBtn.classList.remove("recording");
+    inp.focus();
+  };
+  dictateRec.onerror = function() {
+    isDictating = false;
+    dictateBtn.classList.remove("recording");
+  };
+  dictateRec.start();
+};
+
+var liveOn = false;
+var liveMuted = false;
+var liveStream = null;
+var liveRec = null;
+var liveOverlay = document.getElementById("liveOverlay");
+var liveStatus = document.getElementById("liveStatus");
+var liveCaption = document.getElementById("liveCaption");
+var liveVideo = document.getElementById("liveVideo");
+var liveVideoBox = document.getElementById("liveVideoBox");
+
+function stopLiveStream() {
+  if (liveStream) {
+    liveStream.getTracks().forEach(function(t) { t.stop(); });
+    liveStream = null;
+  }
+  liveVideo.srcObject = null;
+  liveVideoBox.classList.remove("active");
+  document.getElementById("liveScreenBtn").classList.remove("active");
+  document.getElementById("liveCamBtn").classList.remove("active");
+}
+
+function grabLiveFrame() {
+  if (!liveStream || !liveVideo.videoWidth) return null;
+  var c = document.createElement("canvas");
+  c.width = Math.min(800, liveVideo.videoWidth);
+  var ratio = c.width / liveVideo.videoWidth;
+  c.height = Math.round(liveVideo.videoHeight * ratio);
+  c.getContext("2d").drawImage(liveVideo, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+
+function listenLive() {
+  if (!liveOn || liveMuted || !SpeechRec) return;
+  try {
+    if (liveRec) { try { liveRec.abort(); } catch (_) {} }
+    liveRec = new SpeechRec();
+    liveRec.lang = "en-US";
+    var finalTxt = "";
+    liveRec.onstart = function() { liveStatus.textContent = "Listening..."; };
+    liveRec.onresult = function(e) {
+      var tmp = "";
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript;
+        else tmp += e.results[i][0].transcript;
+      }
+      liveCaption.textContent = finalTxt || tmp || "...";
+    };
+    liveRec.onend = async function() {
+      if (!liveOn) return;
+      var q = finalTxt.trim();
+      if (!q) {
+        if (!liveMuted) setTimeout(listenLive, 250);
+        return;
+      }
+      liveStatus.textContent = "Thinking...";
+      var frame = grabLiveFrame();
+      var atts = frame ? [{
+        name: "Live View",
+        isImage: true,
+        mime: "image/jpeg",
+        dataUrl: frame
+      }] : [];
+      var s = getSession();
+      s.messages.push({ role: "user", text: q, attachments: atts });
+      appendMsg("user", q, atts, "", s.messages.length - 1);
+      try {
+        var ans = await askGemini(s, atts, q, true);
+        liveCaption.textContent = ans;
+        s.messages.push({ role: "ai", text: ans });
+        saveSessions();
+        appendMsg("ai", ans, [], "", s.messages.length - 1);
+        if ("speechSynthesis" in window) {
+          liveStatus.textContent = "Speaking...";
+          var ut = new SpeechSynthesisUtterance(ans);
+          ut.onend = function() { if (liveOn && !liveMuted) listenLive(); };
+          window.speechSynthesis.speak(ut);
+        } else if (!liveMuted) {
+          listenLive();
+        }
+      } catch (err) {
+        liveCaption.textContent = "Error: " + err.message;
+      }
+    };
+    liveRec.start();
+  } catch (_) {}
+}
+
+document.getElementById("openLiveBtn").onclick = function() {
+  liveOn = true;
+  liveMuted = false;
+  liveOverlay.classList.add("open");
+  listenLive();
+};
+document.getElementById("liveMuteBtn").onclick = function() {
+  liveMuted = !liveMuted;
+  this.textContent = liveMuted ? "🔇" : "🎤";
+  if (liveMuted) {
+    if (liveRec) { try { liveRec.abort(); } catch (_) {} }
+    liveStatus.textContent = "Muted";
+  } else {
+    listenLive();
+  }
+};
+document.getElementById("liveScreenBtn").onclick = async function() {
+  stopLiveStream();
+  try {
+    liveStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    liveVideo.srcObject = liveStream;
+    liveVideoBox.classList.add("active");
+    this.classList.add("active");
+  } catch (_) {}
+};
+document.getElementById("liveCamBtn").onclick = async function() {
+  stopLiveStream();
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    liveVideo.srcObject = liveStream;
+    liveVideoBox.classList.add("active");
+    this.classList.add("active");
+  } catch (_) {}
+};
+document.getElementById("liveEndBtn").onclick = function() {
+  liveOn = false;
+  if (liveRec) { try { liveRec.abort(); } catch (_) {} }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopLiveStream();
+  liveOverlay.classList.remove("open");
+};
+
+var iconSwitch = document.getElementById("iconSwitch");
+function applyIcon(mode, nativeCall) {
+  iconSwitch.classList.toggle("light-selected", mode === "light");
+  localStorage.setItem("goat_ai_app_icon", mode);
+  if (nativeCall && window.AndroidIconSwitcher) {
+    window.AndroidIconSwitcher.setIcon(mode);
+  }
+}
+applyIcon(localStorage.getItem("goat_ai_app_icon") || "dark", false);
+iconSwitch.onclick = function() {
+  var next = iconSwitch.classList.contains("light-selected") ? "dark" : "light";
+  applyIcon(next, true);
+};
+
+var uRaw = localStorage.getItem("goat_ai_user") || "null";
+var uSaved = JSON.parse(uRaw);
+updateAccountUI(uSaved);
+if (sessions.length) {
+  currentSessionId = sessions[0].id;
+  renderSidebar();
+  renderChat();
+} else {
+  createNewSession();
+}
+initAuth();
