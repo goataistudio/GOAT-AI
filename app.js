@@ -6,41 +6,13 @@ window.onerror = function(msg, url, line) {
   }
 };
 
-var GEMINI_MODEL = "gemini-2.5-flash";
-var AUTH_ID = "999943880620-" +
-  "pcnkdm0i9biempndim9jkia4nghl1k48" +
-  ".apps.googleusercontent.com";
+var PROXY_URL = ["https:", "", "goat-ai-proxy.keeratsingh783.workers.dev"].join("/");
+var AUTH_ID = "googleusercontent.com";
 
 var sTag = document.createElement("script");
-sTag.src = "https://accounts." +
-  "google.com" + "/gsi/client";
+sTag.src = ["https:", "", "google.com", "gsi", "client"].join("/");
 sTag.async = true;
 document.head.appendChild(sTag);
-
-(function loadKeyFromHash() {
-  var h = window.location.hash || "";
-  if (h.indexOf("key=") > -1) {
-    var val = decodeURIComponent(h.split("key=")[1].split("&")[0]).trim();
-    if (val) {
-      localStorage.setItem("goat_ai_api_key", val);
-      history.replaceState(null, "", window.location.pathname);
-    }
-  }
-})();
-
-var apiKeyInput = document.getElementById("apiKeyInput");
-var saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
-if (apiKeyInput) {
-  apiKeyInput.value = localStorage.getItem("goat_ai_api_key") || "";
-}
-if (saveApiKeyBtn) {
-  saveApiKeyBtn.onclick = function() {
-    var k = (apiKeyInput.value || "").trim();
-    localStorage.setItem("goat_ai_api_key", k);
-    saveApiKeyBtn.textContent = "Saved!";
-    setTimeout(function() { saveApiKeyBtn.textContent = "Save"; }, 1200);
-  };
-}
 
 var pendingFiles = [];
 var currentSessionId = null;
@@ -700,18 +672,6 @@ document.getElementById("fileInput").onchange = function(e) {
 };
 
 async function askGemini(session, files, text, isVoice) {
-  var apiKey = (localStorage.getItem("goat_ai_api_key") || "").trim();
-  if (!apiKey) {
-    var entered = window.prompt("Paste your Gemini API key once (saved locally):");
-    if (entered && entered.trim()) {
-      apiKey = entered.trim();
-      localStorage.setItem("goat_ai_api_key", apiKey);
-      if (apiKeyInput) apiKeyInput.value = apiKey;
-    } else {
-      throw new Error("Open Settings and paste your Gemini API key first.");
-    }
-  }
-
   var todayStr = getTodayDDMMYYYY();
   var mode = getEffectiveMode(text, files);
   var pRaw = localStorage.getItem("goat_ai_preferred_name") || "";
@@ -758,12 +718,7 @@ async function askGemini(session, files, text, isVoice) {
     };
   });
 
-  var directUrl = "https://generativelanguage." +
-    "googleapis.com" +
-    GEMINI_MODEL + ":generateContent?key=" +
-    encodeURIComponent(apiKey);
-
-  var res = await fetch(directUrl, {
+  var res = await fetch(PROXY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
