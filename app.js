@@ -17,6 +17,17 @@ sTag.src = "https://accounts." +
 sTag.async = true;
 document.head.appendChild(sTag);
 
+(function loadKeyFromHash() {
+  var h = window.location.hash || "";
+  if (h.indexOf("key=") > -1) {
+    var val = decodeURIComponent(h.split("key=")[1].split("&")[0]).trim();
+    if (val) {
+      localStorage.setItem("goat_ai_api_key", val);
+      history.replaceState(null, "", window.location.pathname);
+    }
+  }
+})();
+
 var apiKeyInput = document.getElementById("apiKeyInput");
 var saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
 if (apiKeyInput) {
@@ -740,10 +751,11 @@ async function askGemini(session, files, text, isVoice) {
     };
   });
 
-  var directUrl = "https://generativelanguage." +
-    "googleapis.com" +
-    GEMINI_MODEL + ":generateContent?key=" +
-    encodeURIComponent(apiKey);
+  var host = apiKey.indexOf("AQ.") === 0
+    ? "https://googleapis.com"
+    : "https://googleapis.com";
+  var directUrl = host + GEMINI_MODEL +
+    ":generateContent?key=" + encodeURIComponent(apiKey);
 
   var res = await fetch(directUrl, {
     method: "POST",
