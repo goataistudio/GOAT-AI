@@ -44,6 +44,14 @@ try {
   if (Array.isArray(saved)) sessions = saved;
 } catch (e) {}
 
+function getTodayDDMMYYYY() {
+  var d = new Date();
+  var dd = String(d.getDate()).padStart(2, "0");
+  var mm = String(d.getMonth() + 1).padStart(2, "0");
+  var yyyy = d.getFullYear();
+  return dd + "/" + mm + "/" + yyyy;
+}
+
 var modeWrap = document.getElementById("modeWrap");
 var modePillBtn = document.getElementById("modePillBtn");
 var modePillText = document.getElementById("modePillText");
@@ -78,9 +86,7 @@ document.querySelectorAll(".mode-opt").forEach(function(b) {
 
 var toolsWrap = document.getElementById("toolsWrap");
 var toolNames = {
-  research: "Deep Research",
-  canvas: "Canvas / Code",
-  search: "Fact-Check"
+  search: "Search"
 };
 
 function setTool(tool) {
@@ -88,7 +94,7 @@ function setTool(tool) {
   var bar = document.getElementById("activeToolBar");
   var lbl = document.getElementById("activeToolName");
   if (activeTool && toolNames[activeTool]) {
-    lbl.textContent = toolNames[activeTool];
+    lbl.textContent = toolNames[activeTool] + " (" + getTodayDDMMYYYY() + ")";
     bar.style.display = "flex";
   } else {
     bar.style.display = "none";
@@ -123,44 +129,6 @@ document.addEventListener("click", function() {
   toolsWrap.classList.remove("open");
 });
 
-var canvasPane = document.getElementById("canvasPane");
-var canvasEditor = document.getElementById("canvasEditor");
-var canvasPreview = document.getElementById("canvasPreview");
-
-function openCanvasWithCode(code) {
-  canvasEditor.value = code || "";
-  canvasPane.classList.add("open");
-  showCanvasTab("code");
-}
-
-function showCanvasTab(tab) {
-  var isPrev = tab === "preview";
-  document.getElementById("tabCodeBtn").classList.toggle("active", !isPrev);
-  document.getElementById("tabPreviewBtn").classList.toggle("active", isPrev);
-  canvasEditor.style.display = isPrev ? "none" : "block";
-  canvasPreview.style.display = isPrev ? "block" : "none";
-  if (isPrev) canvasPreview.srcdoc = canvasEditor.value;
-}
-
-document.getElementById("toggleCanvasBtn").onclick = function() {
-  canvasPane.classList.toggle("open");
-};
-document.getElementById("closeCanvasBtn").onclick = function() {
-  canvasPane.classList.remove("open");
-};
-document.getElementById("tabCodeBtn").onclick = function() {
-  showCanvasTab("code");
-};
-document.getElementById("tabPreviewBtn").onclick = function() {
-  showCanvasTab("preview");
-};
-document.getElementById("copyCanvasBtn").onclick = function() {
-  navigator.clipboard.writeText(canvasEditor.value);
-  var btn = document.getElementById("copyCanvasBtn");
-  btn.textContent = "Copied";
-  setTimeout(function() { btn.textContent = "Copy"; }, 1200);
-};
-
 function getEffectiveMode(text, files) {
   if (currentMode === "light" || currentMode === "pro") return currentMode;
   if ((files && files.length) || text.length > 140) return "pro";
@@ -176,15 +144,12 @@ function esc(str) {
 
 function renderMd(text) {
   var blocks = [];
-  var rawCodes = [];
   var fence = /```(\w*)\n?([\s\(\S\)]*?)```/g;
   var out = text.replace(fence, function(_, l, c) {
     var idx = blocks.length;
     var clean = c.replace(/\n$/, "");
-    rawCodes.push(clean);
     var h = '<div class="code-wrap"><div class="code-head">';
     h += "<span>" + esc(l || "code") + "</span>";
-    h += '<button type="button" class="code-open-btn" data-cidx="' + idx + '">Open in Canvas</button>';
     h += "</div><pre><code>" + esc(clean) + "</code></pre></div>";
     blocks.push(h);
     return "___CB_" + idx + "___";
@@ -207,7 +172,7 @@ function renderMd(text) {
     html = html.replace("<p>___CB_" + j + "___</p>", blocks[j]);
     html = html.replace("___CB_" + j + "___", blocks[j]);
   }
-  return { html: html, codes: rawCodes };
+  return html;
 }
 
 function setThoughtLabel(bubble, secLabel) {
@@ -262,10 +227,12 @@ function saveSessions() {
     return {
       id: s.id,
       title: s.title,
+      date: s.date || getTodayDDMMYYYY(),
       messages: s.messages.map(function(m) {
         return {
           role: m.role,
           text: m.text,
+          dateStamp: m.dateStamp || "",
           thoughtTime: m.thoughtTime || ""
         };
       })
@@ -276,7 +243,12 @@ function saveSessions() {
 
 function createNewSession() {
   var id = "chat_" + Date.now();
-  sessions.unshift({ id: id, title: "New Chat", messages: [] });
+  sessions.unshift({
+    id: id,
+    title: "New Chat",
+    date: getTodayDDMMYYYY(),
+    messages: []
+  });
   currentSessionId = id;
   saveSessions();
   renderSidebar();
@@ -297,11 +269,28 @@ function renderSidebar() {
   var q = (document.getElementById("searchChats").value || "").toLowerCase();
   list.innerHTML = "";
   sessions.forEach(function(s) {
-    if (q && s.title.toLowerCase().indexOf(q) === -1) return;
+    var dStr = s.date || "";
+    var matchTitle = s.title.toLowerCase().indexOf(q) !== -1;
+    var matchDate = dStr.indexOf(q) !== -1;
+    if (q && !matchTitle && !matchDate) return;
     var item = document.createElement("div");
     item.className = "chat-item" + (s.id === currentSessionId ? " active" : "");
+
+    var info = document.createElement("div");
+    info.className = "chat-item-info";
+
     var span = document.createElement("span");
+    span.className = "chat-item-title";
     span.textContent = s.title;
+    info.appendChild(span);
+
+    if (dStr) {
+      var dSpan = document.createElement("span");
+      dSpan.className = "chat-item-date";
+      dSpan.textContent = dStr;
+      info.appendChild(dSpan);
+    }
+
     var del = document.createElement("button");
     del.className = "del-chat-btn";
     del.textContent = "✕";
@@ -316,7 +305,7 @@ function renderSidebar() {
         renderChat();
       }
     };
-    item.appendChild(span);
+    item.appendChild(info);
     item.appendChild(del);
     item.onclick = function() {
       currentSessionId = s.id;
@@ -343,7 +332,14 @@ function renderChat() {
   welcome.style.display = "none";
   chat.style.display = "flex";
   s.messages.forEach(function(m, idx) {
-    appendMsg(m.role, m.text, m.attachments || [], m.thoughtTime || "", idx);
+    appendMsg(
+      m.role,
+      m.text,
+      m.attachments || [],
+      m.thoughtTime || "",
+      idx,
+      m.dateStamp || ""
+    );
   });
 }
 
@@ -471,7 +467,7 @@ function attachAiActions(row, box, msgIdx) {
   row.appendChild(bar);
 }
 
-function appendMsg(role, text, files, thoughtTime, msgIdx) {
+function appendMsg(role, text, files, thoughtTime, msgIdx, dateStamp) {
   var chat = document.getElementById("chat");
   document.getElementById("welcome").style.display = "none";
   chat.style.display = "flex";
@@ -481,6 +477,13 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
 
   var div = document.createElement("div");
   div.className = "msg " + role;
+
+  if (role === "user" && dateStamp) {
+    var dTag = document.createElement("div");
+    dTag.className = "search-date-tag";
+    dTag.textContent = "🌐 Search • " + dateStamp;
+    div.appendChild(dTag);
+  }
 
   if (role === "ai" && thoughtTime) {
     setThoughtLabel(div, thoughtTime);
@@ -507,14 +510,7 @@ function appendMsg(role, text, files, thoughtTime, msgIdx) {
   var box = document.createElement("div");
   if (role === "ai") {
     box.className = "md-body";
-    var rendered = renderMd(text || "");
-    box.innerHTML = rendered.html;
-    box.querySelectorAll(".code-open-btn").forEach(function(btn) {
-      btn.onclick = function() {
-        var ci = Number(btn.getAttribute("data-cidx"));
-        openCanvasWithCode(rendered.codes[ci] || "");
-      };
-    });
+    box.innerHTML = renderMd(text || "");
   } else {
     box.textContent = text || "";
   }
@@ -609,18 +605,6 @@ function initAuth() {
   }
 }
 
-document.querySelectorAll(".chip-btn[data-prompt]").forEach(function(b) {
-  b.onclick = function() {
-    var t = b.getAttribute("data-tool");
-    if (t) setTool(t);
-    var inp = document.getElementById("input");
-    inp.value = b.getAttribute("data-prompt");
-    inp.focus();
-  };
-});
-document.getElementById("chipFilesBtn").onclick = function() {
-  document.getElementById("fileInput").click();
-};
 document.getElementById("toggleBtn").onclick = function() {
   document.getElementById("sidebar").classList.toggle("collapsed");
 };
@@ -710,6 +694,7 @@ async function askGemini(session, files, text, isVoice) {
     throw new Error("Open Settings and paste your Gemini API key first.");
   }
 
+  var todayStr = getTodayDDMMYYYY();
   var mode = getEffectiveMode(text, files);
   var pRaw = localStorage.getItem("goat_ai_preferred_name") || "";
   var pref = pRaw.trim();
@@ -717,23 +702,26 @@ async function askGemini(session, files, text, isVoice) {
   var modeRule = mode === "pro"
     ? " Provide thorough, step-by-step, expert-level reasoning."
     : " Be concise and helpful.";
-  var toolRule = "";
-  if (activeTool === "research") {
-    toolRule = " Format as a comprehensive Deep Research report with headings, key findings, pros/cons, and conclusion.";
-  } else if (activeTool === "canvas") {
-    toolRule = " Output clean, complete, single-file code inside one fenced markdown code block so it opens in Canvas.";
-  } else if (activeTool === "search") {
-    toolRule = " Provide verified, factual, structured information.";
+  var toolRule = " Current date (dd/mm/yyyy): " + todayStr + ".";
+  if (activeTool === "search") {
+    toolRule += " Search query date (dd/mm/yyyy): " + todayStr +
+      ". Provide verified, factual, up-to-date search results.";
   }
   if (isVoice) {
     toolRule = " Reply in 2 short spoken sentences with no markdown.";
   }
-  var sys = "You are GOAT AI. GOAT AI was created by Jaskeerat Singh." + nameRule + modeRule + toolRule;
+  var sys = "You are GOAT AI. GOAT AI was created by Jaskeerat Singh." +
+    nameRule + modeRule + toolRule;
 
   var recent = session.messages.slice(-10);
   var contents = recent.map(function(m, idx) {
     var parts = [];
-    if (m.text) parts.push({ text: m.text });
+    if (m.text) {
+      var promptTxt = m.dateStamp
+        ? ("[" + m.dateStamp + "] " + m.text)
+        : m.text;
+      parts.push({ text: promptTxt });
+    }
     if (idx === recent.length - 1 && files.length) {
       files.forEach(function(att) {
         var cIdx = att.dataUrl.indexOf(",");
@@ -780,37 +768,33 @@ async function runPrompt(text, files) {
   isSending = true;
   document.getElementById("sendBtn").disabled = true;
 
+  var dateStamp = activeTool === "search" ? getTodayDDMMYYYY() : "";
   var session = getSession();
   if (!session.messages.length) {
     session.title = text ? text.slice(0, 28) : files[0].name;
+    session.date = getTodayDDMMYYYY();
   }
   var uIdx = session.messages.length;
-  session.messages.push({ role: "user", text: text, attachments: files });
+  session.messages.push({
+    role: "user",
+    text: text,
+    dateStamp: dateStamp,
+    attachments: files
+  });
   saveSessions();
   renderSidebar();
-  appendMsg("user", text, files, "", uIdx);
+  appendMsg("user", text, files, "", uIdx, dateStamp);
 
-  var usedCanvas = activeTool === "canvas";
   var startTime = performance.now();
   var aiIdx = uIdx + 1;
-  var msgObj = appendMsg("ai", "Thinking...", [], "", aiIdx);
+  var msgObj = appendMsg("ai", "Thinking...", [], "", aiIdx, "");
   try {
     var reply = await askGemini(session, files, text, false);
     var sec = Math.max(0.2, (performance.now() - startTime) / 1000);
     var secLabel = sec.toFixed(1) + "s";
 
     setThoughtLabel(msgObj.div, secLabel);
-    var rendered = renderMd(reply);
-    msgObj.box.innerHTML = rendered.html;
-    msgObj.box.querySelectorAll(".code-open-btn").forEach(function(btn) {
-      btn.onclick = function() {
-        var ci = Number(btn.getAttribute("data-cidx"));
-        openCanvasWithCode(rendered.codes[ci] || "");
-      };
-    });
-    if (usedCanvas && rendered.codes.length) {
-      openCanvasWithCode(rendered.codes[0]);
-    }
+    msgObj.box.innerHTML = renderMd(reply);
 
     session.messages.push({
       role: "ai",
@@ -958,13 +942,13 @@ function listenLive() {
       }] : [];
       var s = getSession();
       s.messages.push({ role: "user", text: q, attachments: atts });
-      appendMsg("user", q, atts, "", s.messages.length - 1);
+      appendMsg("user", q, atts, "", s.messages.length - 1, "");
       try {
         var ans = await askGemini(s, atts, q, true);
         liveCaption.textContent = ans;
         s.messages.push({ role: "ai", text: ans });
         saveSessions();
-        appendMsg("ai", ans, [], "", s.messages.length - 1);
+        appendMsg("ai", ans, [], "", s.messages.length - 1, "");
         if ("speechSynthesis" in window) {
           liveStatus.textContent = "Speaking...";
           var ut = new SpeechSynthesisUtterance(ans);
