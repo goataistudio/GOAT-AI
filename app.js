@@ -702,7 +702,14 @@ document.getElementById("fileInput").onchange = function(e) {
 async function askGemini(session, files, text, isVoice) {
   var apiKey = (localStorage.getItem("goat_ai_api_key") || "").trim();
   if (!apiKey) {
-    throw new Error("Open Settings and paste your Gemini API key first.");
+    var entered = window.prompt("Paste your Gemini API key once (saved locally):");
+    if (entered && entered.trim()) {
+      apiKey = entered.trim();
+      localStorage.setItem("goat_ai_api_key", apiKey);
+      if (apiKeyInput) apiKeyInput.value = apiKey;
+    } else {
+      throw new Error("Open Settings and paste your Gemini API key first.");
+    }
   }
 
   var todayStr = getTodayDDMMYYYY();
@@ -751,11 +758,10 @@ async function askGemini(session, files, text, isVoice) {
     };
   });
 
-  var host = apiKey.indexOf("AQ.") === 0
-    ? "https://googleapis.com"
-    : "https://googleapis.com";
-  var directUrl = host + GEMINI_MODEL +
-    ":generateContent?key=" + encodeURIComponent(apiKey);
+  var directUrl = "https://generativelanguage." +
+    "googleapis.com" +
+    GEMINI_MODEL + ":generateContent?key=" +
+    encodeURIComponent(apiKey);
 
   var res = await fetch(directUrl, {
     method: "POST",
