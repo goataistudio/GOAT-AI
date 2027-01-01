@@ -69,6 +69,9 @@ input,textarea{background:#1b1b1e;color:#f5f5f7;border:1px solid #343438;border-
 #googleBtnContainer{display:flex;justify-content:center;min-height:44px}
 #googleBtnContainer iframe{max-width:100%}
 #preLoginNameInput,#preferredNameInput{width:100%;font-size:16px;padding:12px 14px;border:0;background:#303034}
+#preferredNameRow{display:flex;align-items:center;gap:8px}
+#preferredNameRow #preLoginNameInput{flex:1;width:0;min-width:0}
+#saveGuestNameBtn{padding:10px 14px;border:0;border-radius:12px;background:#087cf4;color:#fff}
 #saveNameBtn{align-self:flex-end}
 #accountActions{display:flex;flex-wrap:wrap;gap:8px}
 #sidebarAvatar,#modalAvatar{width:30px;height:30px;border-radius:50%}
@@ -148,7 +151,10 @@ input,textarea{background:#1b1b1e;color:#f5f5f7;border:1px solid #343438;border-
     <section class="settings-card">
       <div class="settings-label">ACCOUNT</div>
       <div id="loggedOutSection">
-        <input id="preLoginNameInput" placeholder="Preferred name..." aria-label="Preferred name">
+        <div id="preferredNameRow">
+          <input id="preLoginNameInput" placeholder="Preferred name..." aria-label="Preferred name">
+          <button id="saveGuestNameBtn" type="button">Save</button>
+        </div>
         <div id="googleBtnContainer"></div>
       </div>
       <div id="loggedInSection">
