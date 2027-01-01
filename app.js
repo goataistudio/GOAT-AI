@@ -555,7 +555,7 @@ function updateAccountUI(user) {
     document.getElementById("sidebarAvatar").src = user.picture;
     document.getElementById("sidebarUserName").textContent = name;
   } else {
-    outBox.style.display = "block";
+    outBox.style.display = "flex";
     inBox.style.display = "none";
     chip.style.display = "none";
     document.getElementById("preLoginNameInput").value = pref;
@@ -604,13 +604,14 @@ document.getElementById("closeSettingsBtn").onclick = function() {
   document.getElementById("settingsModal").classList.remove("open");
 };
 
-var guestBtn = document.getElementById("saveGuestNameBtn");
-guestBtn.onclick = function() {
+var guestNameInput = document.getElementById("preLoginNameInput");
+guestNameInput.onchange = function() {
   var v = document.getElementById("preLoginNameInput").value.trim();
   localStorage.setItem("goat_ai_preferred_name", v);
   updateAccountUI(null);
-  guestBtn.textContent = "Saved!";
-  setTimeout(function() { guestBtn.textContent = "Save"; }, 1200);
+};
+guestNameInput.onkeydown = function(e) {
+  if (e.key === "Enter") guestNameInput.blur();
 };
 var nameBtn = document.getElementById("saveNameBtn");
 nameBtn.onclick = function() {
@@ -743,7 +744,7 @@ async function runPrompt(text, files) {
 
   var dateStamp = activeTool === "search" ? getTodayDDMMYYYY() : "";
   var session = getSession();
-  if (!session.messages.length) {
+  if (!session.messages.some(function(m) { return m.role === "user"; })) {
     session.title = text ? text.slice(0, 28) : files[0].name;
     session.date = getTodayDDMMYYYY();
   }
@@ -980,19 +981,24 @@ document.getElementById("liveEndBtn").onclick = function() {
   liveOverlay.classList.remove("open");
 };
 
-var iconSwitch = document.getElementById("iconSwitch");
+var iconOptions = document.querySelectorAll("[data-icon-option]");
 function applyIcon(mode, nativeCall) {
-  iconSwitch.classList.toggle("light-selected", mode === "light");
+  iconOptions.forEach(function(option) {
+    var selected = option.getAttribute("data-icon-option") === mode;
+    option.classList.toggle("selected", selected);
+    option.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
   localStorage.setItem("goat_ai_app_icon", mode);
   if (nativeCall && window.AndroidIconSwitcher) {
     window.AndroidIconSwitcher.setIcon(mode);
   }
 }
 applyIcon(localStorage.getItem("goat_ai_app_icon") || "dark", false);
-iconSwitch.onclick = function() {
-  var next = iconSwitch.classList.contains("light-selected") ? "dark" : "light";
-  applyIcon(next, true);
-};
+iconOptions.forEach(function(option) {
+  option.onclick = function() {
+    applyIcon(option.getAttribute("data-icon-option"), true);
+  };
+});
 
 var uRaw = localStorage.getItem("goat_ai_user") || "null";
 var uSaved = JSON.parse(uRaw);/* Full-screen history on phones; app opens on the chat */
@@ -1030,7 +1036,20 @@ var uSaved = JSON.parse(uRaw);/* Full-screen history on phones; app opens on the
 })();
 updateAccountUI(uSaved);
 if (sessions.length) {
+  localStorage.setItem("goat_ai_first_visit_greeting", "true");
   currentSessionId = sessions[0].id;
+  renderSidebar();
+  renderChat();
+} else if (localStorage.getItem("goat_ai_first_visit_greeting") !== "true") {
+  createNewSession();
+  var firstVisitSession = getSession();
+  firstVisitSession.messages.push({
+    role: "ai",
+    text: "Hi! I'm GOAT AI, created by Jaskeerat Singh. How can I help you today?",
+    thoughtTime: "0.9s"
+  });
+  localStorage.setItem("goat_ai_first_visit_greeting", "true");
+  saveSessions();
   renderSidebar();
   renderChat();
 } else {
