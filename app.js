@@ -7,7 +7,7 @@ window.onerror = function(msg, url, line) {
 };
 
 var PROXY_URL = ["https:", "", "goat-ai-proxy.keeratsingh783.workers.dev"].join("/");
-var AUTH_ID = "googleusercontent.com";
+var AUTH_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48.apps.googleusercontent.com";
 
 var sTag = document.createElement("script");
 sTag.src = ["https:", "", "google.com", "gsi", "client"].join("/");
