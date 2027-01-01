@@ -23,7 +23,8 @@ jobs:
       - name: Prepare Web Assets & Capacitor
         run: |
           mkdir -p www assets
-          cp index.html logo-light.png logo-dark.png www/
+          cp index.html app.js logo-light.png logo-dark.png www/
+          test -s www/app.js
           cp logo-dark.png assets/icon-only.png
           cp logo-dark.png assets/icon-foreground.png
           cp logo-dark.png assets/icon-background.png
