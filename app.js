@@ -10,7 +10,7 @@ var PROXY_URL = ["https:", "", "goat-ai-proxy.keeratsingh783.workers.dev"].join(
 var AUTH_ID = "999943880620-pcnkdm0i9biempndim9jkia4nghl1k48.apps.googleusercontent.com";
 
 var sTag = document.createElement("script");
-sTag.src = ["https:", "", "google.com", "gsi", "client"].join("/");
+sTag.src = ["https:", "", "accounts.google.com", "gsi", "client"].join("/");
 sTag.async = true;
 document.head.appendChild(sTag);
 
