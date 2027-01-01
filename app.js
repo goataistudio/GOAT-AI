@@ -573,20 +573,28 @@ function handleAuth(res) {
 }
 
 function initAuth() {
+  if (!/\.apps\.googleusercontent\.com$/.test(AUTH_ID)) return;
   if (window.google && google.accounts && google.accounts.id) {
     google.accounts.id.initialize({
       client_id: AUTH_ID,
       callback: handleAuth
     });
-    var btnBox = document.getElementById("googleBtnContainer");
+    var btnBox = document.getElementById("googleSignInButton");
     google.accounts.id.renderButton(
       btnBox,
       { theme: "outline", size: "large", width: "300" }
     );
+    document.getElementById("googleSignInFallback").hidden = true;
   } else {
     setTimeout(initAuth, 300);
   }
 }
+
+document.getElementById("googleSignInFallback").onclick = function() {
+  var bar = document.getElementById("errBar");
+  bar.style.display = "block";
+  bar.textContent = "Google sign-in needs a valid OAuth Web client ID.";
+};
 
 document.getElementById("toggleBtn").onclick = function() {
   document.getElementById("sidebar").classList.toggle("collapsed");
