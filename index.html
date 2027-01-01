@@ -36,12 +36,12 @@ input,textarea{background:Canvas;color:CanvasText;border:1px solid #8886;border-
 .code-wrap{background:#1e1e22;color:#fff;border-radius:10px;padding:8px}
 .code-wrap pre{overflow-x:auto}
 .inline-edit-area{width:100%;min-height:80px}
-.input-wrap{padding:8px;display:flex;flex-direction:column;gap:6px}
+.input-wrap{flex:0 0 auto;width:100%;padding:8px;display:flex;flex-direction:column;gap:6px}
 .file-preview-list{display:none;flex-wrap:wrap;gap:6px}
 #activeToolBar{display:none;gap:8px;align-items:center;font-size:12px}
 .input-pill{display:flex;align-items:center;gap:4px}
 .input-pill>button{padding:7px 9px}
-#input{flex:1;width:0}
+#input{flex:1;width:0;min-width:0}
 .recording{background:#d00}
 .pop{position:relative}
 .card{display:none;position:absolute;bottom:44px;z-index:50;background:Canvas;border:1px solid #8886;border-radius:14px;padding:6px;width:180px}
@@ -94,9 +94,9 @@ input,textarea{background:Canvas;color:CanvasText;border:1px solid #8886;border-
           <button data-set-tool="search">🌐 Search</button>
         </div>
       </div>
-      <input id="input" placeholder="Ask GOAT AI">
+      <input id="input" type="text" aria-label="Message" placeholder="Ask GOAT AI">
       <div class="pop" id="modeWrap">
-        <button id="modePillBtn"><span id="modePillText">Auto</span></button>
+        <button id="modePillBtn" aria-label="Response mode"><span id="modePillText">Auto</span></button>
         <div class="card">
           <button class="mode-opt" data-mode="light">Light</button>
           <button class="mode-opt" data-mode="auto">Auto</button>
@@ -142,21 +142,5 @@ input,textarea{background:Canvas;color:CanvasText;border:1px solid #8886;border-
 </div>
 
 <script src="./app.js?v=3"></script>
-<script>
-(function(){
-  if (document.querySelector(".history-back")) return;
-  var side = document.getElementById("sidebar");
-  function close(){ if (innerWidth <= 700) side.classList.add("collapsed"); }
-  var back = document.createElement("button");
-  back.className = "history-back";
-  back.textContent = "← Back to chat";
-  back.onclick = close;
-  side.prepend(back);
-  document.getElementById("newChatBtn").addEventListener("click", close);
-  document.getElementById("chatList").addEventListener("click", function(e){
-    if (e.target.closest(".chat-item")) close();
-  });
-})();
-</script>
 </body>
 </html>
