@@ -21,6 +21,42 @@ var lastGreetingIdx = -1;
 var activeTool = "";
 var currentMode = localStorage.getItem("goat_ai_mode") || "auto";
 var sessions = [];
+var visualViewport = window.visualViewport;
+if (visualViewport) {
+  function isTextEntry(element) {
+    return element && (
+      element.tagName === "TEXTAREA" ||
+      (element.tagName === "INPUT" &&
+        ["text", "search", "email", "url", "tel", "password"].indexOf(element.type) !== -1)
+    );
+  }
+
+  function updateVisibleViewport() {
+    document.documentElement.style.setProperty(
+      "--visible-viewport-height",
+      visualViewport.height + "px"
+    );
+  }
+
+  document.addEventListener("focusin", function(e) {
+    if (!isTextEntry(e.target)) return;
+    document.body.classList.add("keyboard-open");
+    updateVisibleViewport();
+  });
+  document.addEventListener("focusout", function() {
+    setTimeout(function() {
+      if (isTextEntry(document.activeElement)) {
+        updateVisibleViewport();
+        return;
+      }
+      document.body.classList.remove("keyboard-open");
+      document.documentElement.style.removeProperty("--visible-viewport-height");
+    }, 0);
+  });
+  visualViewport.addEventListener("resize", function() {
+    if (document.body.classList.contains("keyboard-open")) updateVisibleViewport();
+  });
+}
 try {
   var rawS = localStorage.getItem("goat_ai_sessions");
   var saved = JSON.parse(rawS);
@@ -997,7 +1033,9 @@ document.getElementById("liveEndBtn").onclick = function() {
 };
 
 var iconOptions = document.querySelectorAll("[data-icon-option]");
+var homeLogo = document.getElementById("homeLogo");
 function applyIcon(mode, nativeCall) {
+  homeLogo.src = mode === "light" ? "./logo-light.png?v=3" : "./logo-dark.png?v=3";
   iconOptions.forEach(function(option) {
     var selected = option.getAttribute("data-icon-option") === mode;
     option.classList.toggle("selected", selected);
