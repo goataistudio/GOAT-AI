@@ -605,13 +605,20 @@ document.getElementById("closeSettingsBtn").onclick = function() {
 };
 
 var guestNameInput = document.getElementById("preLoginNameInput");
-guestNameInput.onchange = function() {
-  var v = document.getElementById("preLoginNameInput").value.trim();
+function saveGuestName() {
+  var v = guestNameInput.value.trim();
   localStorage.setItem("goat_ai_preferred_name", v);
   updateAccountUI(null);
-};
+}
+guestNameInput.onchange = saveGuestName;
 guestNameInput.onkeydown = function(e) {
   if (e.key === "Enter") guestNameInput.blur();
+};
+var guestBtn = document.getElementById("saveGuestNameBtn");
+guestBtn.onclick = function() {
+  saveGuestName();
+  guestBtn.textContent = "Saved!";
+  setTimeout(function() { guestBtn.textContent = "Save"; }, 1200);
 };
 var nameBtn = document.getElementById("saveNameBtn");
 nameBtn.onclick = function() {
