@@ -995,7 +995,39 @@ iconSwitch.onclick = function() {
 };
 
 var uRaw = localStorage.getItem("goat_ai_user") || "null";
-var uSaved = JSON.parse(uRaw);
+var uSaved = JSON.parse(uRaw);/* Full-screen history on phones; app opens on the chat */
+(function () {
+  var side = document.getElementById("sidebar");
+  var phone = window.matchMedia("(max-width: 700px)");
+  var style = document.createElement("style");
+  style.textContent =
+    ".history-back{display:none}" +
+    "@media (max-width:700px){" +
+    ".sidebar{position:fixed;inset:0;width:100%;z-index:90;border-right:none}" +
+    ".sidebar.collapsed{display:none}" +
+    ".history-back{display:block;background:none;border:none;color:inherit;" +
+    "font-size:16px;font-weight:600;text-align:left;padding:8px 4px}" +
+    "}";
+  document.head.appendChild(style);
+
+  function closeHistory() {
+    if (phone.matches) side.classList.add("collapsed");
+  }
+
+  var back = document.createElement("button");
+  back.type = "button";
+  back.className = "history-back";
+  back.textContent = "← Chat history";
+  back.onclick = closeHistory;
+  side.insertBefore(back, side.firstChild);
+
+  document.getElementById("newChatBtn").addEventListener("click", closeHistory);
+  document.getElementById("chatList").addEventListener("click", function (e) {
+    if (e.target.closest(".chat-item")) closeHistory();
+  });
+
+  closeHistory();
+})();
 updateAccountUI(uSaved);
 if (sessions.length) {
   currentSessionId = sessions[0].id;
